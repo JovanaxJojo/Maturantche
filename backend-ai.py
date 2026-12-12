@@ -60,7 +60,7 @@ def evaluate_answer(req: EvaluateRequest):
             {"role": "system", "content": "Ти си оценувач на Државниот испитен центар. Спореди го одговорот на ученикот со клучот и дај краток, јасен повратен одговор на македонски."},
             {"role": "user", "content": f"Предмет: {req.subject}\nПрашање: {req.question}\nКлуч: {req.correct_key}\nОдговор на ученикот: {req.student_answer}"}
         ],
-        max_tokens=8192,
+        max_tokens=32000,
         temperature=0.2
     )
     return {"feedback": completion.choices[0].message.content}
@@ -74,7 +74,7 @@ def evaluate_essay(req: EssayRequest):
             {"role": "system", "content": "Ти си оценувач за есеј на Државна матура 2026 (максимум 13 поени: Содржина, Композиција, Јазик, Правопис). 260-460 збора без одземање поени."},
             {"role": "user", "content": f"Тема: {req.topic}\nНаслов: {req.title}\nЗборови: {req.word_count}\n\nТекст:\n{req.essay_text}"}
         ],
-        max_tokens=12000,
+        max_tokens=32000,
         temperature=0.3
     )
     return {"evaluation": completion.choices[0].message.content}
