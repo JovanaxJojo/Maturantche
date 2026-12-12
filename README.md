@@ -1,9 +1,9 @@
 <div align="center">
 
   <p>
-    <img src="https://www.finki.ukim.mk/sites/default/files/logo_finki.png" alt="ФИНКИ Лого" height="64" onerror="this.style.display='none'" />
-    &nbsp;&nbsp;&nbsp;&nbsp;
-    <img src="https://vezilka.mk/logo.png" alt="VEZILKA Лого" height="64" onerror="this.style.display='none'" />
+    <img src="./logo-large-500x500_2.png" alt="ФИНКИ Лого" height="72" />
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    <img src="./vezilka-logo-tranparent.jpg" alt="VEZILKA Лого" height="72" />
   </p>
 
   <h1>🎓 Матурко (VEZILKA) — Дигитална подготовка за државна матура</h1>
