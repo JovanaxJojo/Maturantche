@@ -3,7 +3,7 @@
   <p>
     <img src="./logo-large-500x500_2.png" alt="ФИНКИ Лого" height="72" />
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <img src="./vezilka-logo-tranparent.jpg" alt="VEZILKA Лого" height="72" />
+    <img src="./vezilka-logo-tranparent.png" alt="VEZILKA Лого" height="72" />
   </p>
 
   <h1>🎓 Матурко (VEZILKA) — Дигитална подготовка за државна матура</h1>
@@ -92,7 +92,9 @@
 
 ```text
 .
-├── Vezilka.py              # Python FastAPI backend за интеграција со VEZILKA моделите
-├── index.html              # Интерактивна веб-апликација („Матурко“)
-├── SOLUTION.md             # Документ за предавање на решението за хакатонот
-└── README.md               # Документација за проектот
+├── Vezilka.py                    # Python FastAPI backend за интеграција со VEZILKA моделите
+├── index.html                    # Интерактивна веб-апликација („Матурко“)
+├── SOLUTION.md                   # Документ за предавање на решението за хакатонот
+├── README.md                     # Документација за проектот
+├── logo-large-500x500_2.png      # Лого на ФИНКИ
+└── vezilka-logo-tranparent.png   # Лого на VEZILKA
