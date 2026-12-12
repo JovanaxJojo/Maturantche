@@ -4,7 +4,123 @@
 <html lang="mk">
 <head>
   <script>
-    const API_BASE = 'https://name-referenced-partial-mins.trycloudflare.com'; // адресата каде што работи FastAPI backend-от
+    /* ===== AI оценување на есеј ===== */
+    const AI_ESSAY_TXT = {
+      mk: { btn: 'Оцени со AI', loading: 'AI го чита есејот... (може да трае до минута)', title: 'AI оценување на есејот', err: 'Оценувањето не успеа. Обиди се повторно.', retry: 'Обиди се пак', short: 'Напиши барем 30 збора за да може да се оцени.', total: 'Вкупно', content: 'Содржина', composition: 'Композиција', language: 'Јазик', spelling: 'Правопис', missing: 'Што фали', strengths: 'Што е добро', tips: 'Како да го подобриш', words: 'Зборови', note: 'Ова е приближна оценка од AI, не официјална.' },
+      sq: { btn: 'Vlerëso me AI', loading: 'AI po e lexon esenë... (mund të zgjasë deri në një minutë)', title: 'Vlerësimi i esesë nga AI', err: 'Vlerësimi dështoi. Provo përsëri.', retry: 'Provo përsëri', short: 'Shkruaj të paktën 30 fjalë për ta vlerësuar.', total: 'Gjithsej', content: 'Përmbajtja', composition: 'Kompozicioni', language: 'Gjuha', spelling: 'Drejtshkrimi', missing: 'Çfarë mungon', strengths: 'Çfarë është mirë', tips: 'Si ta përmirësosh', words: 'Fjalë', note: 'Ky është vlerësim i përafërt nga AI, jo zyrtar.' },
+      tr: { btn: 'AI ile değerlendir', loading: 'AI kompozisyonu okuyor... (bir dakikaya kadar sürebilir)', title: 'AI kompozisyon değerlendirmesi', err: 'Değerlendirme başarısız oldu. Tekrar deneyin.', retry: 'Tekrar dene', short: 'Değerlendirmek için en az 30 sözcük yaz.', total: 'Toplam', content: 'İçerik', composition: 'Kompozisyon', language: 'Dil', spelling: 'Yazım', missing: 'Neler eksik', strengths: 'Neler iyi', tips: 'Nasıl geliştirirsin', words: 'Sözcük', note: 'Bu, AI tarafından verilen yaklaşık bir nottur, resmî değildir.' },
+      en: { btn: 'Grade with AI', loading: 'AI is reading your essay... (may take up to a minute)', title: 'AI essay grading', err: 'Grading failed. Please try again.', retry: 'Try again', short: 'Write at least 30 words so it can be graded.', total: 'Total', content: 'Content', composition: 'Composition', language: 'Language', spelling: 'Spelling', missing: "What's missing", strengths: "What's good", tips: 'How to improve', words: 'Words', note: 'This is an approximate AI grade, not an official one.' }
+    };
+    const aiEssayT = k => (AI_ESSAY_TXT[state.uiLang] || AI_ESSAY_TXT.mk)[k];
+
+    function essayHash(s) {
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+      return h + '_' + s.length;
+    }
+
+    function aiEssaySource(src) {
+      const subject = getSubject(state.activeSubjectId);
+      if (src === 'sim') {
+        let topic = state.simEssayPrompt || '';
+        const m = /^(mk|sq|tr|en):(\d+),(\d+)$/.exec(topic);
+        if (m && ESSAY_TOPICS[m[1]]) {
+          const arr = ESSAY_TOPICS[m[1]];
+          topic = '1) ' + arr[+m[2]][0] + '  |  2) ' + arr[+m[3]][0];
+        }
+        return { text: state.simEssayText || '', topic, title: '', min: 260, max: 460, subject };
+      }
+      const outlines = ESSAY_OUTLINES[subject.targetLang] || ESSAY_OUTLINES.mk;
+      const o = outlines[state.essaySelectedPromptIdx] || outlines[0];
+      return { text: state.essayText || '', topic: o.prompt, title: state.essayTitle || '', min: 300, max: 400, subject };
+    }
+
+    function renderAiEssayBlock(src) {
+      const s = aiEssaySource(src);
+      if (!s.text.trim()) return '';
+      state.aiEssay = state.aiEssay || {};
+      const key = src + '|' + essayHash(s.text);
+      const e = state.aiEssay[key] || {};
+      const d = e.data;
+      let body;
+
+      if (e.loading) {
+        body = `<p class="text-sm text-inkSoft animate-pulse">${aiEssayT('loading')}</p>`;
+      } else if (d && d.raw) {
+        body = `<div class="text-sm text-ink leading-relaxed whitespace-pre-wrap">${escapeHtml(d.raw)}</div>`;
+      } else if (d && d.criteria) {
+        const bar = (label, c) => `
+      <div>
+        <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-ink">${label}</span><span class="text-inkSoft">${c.score} / ${c.max}</span></div>
+        <div class="h-1.5 bg-sageMist rounded-full overflow-hidden"><div class="h-full bg-sage rounded-full" style="width:${Math.round((c.score / c.max) * 100)}%"></div></div>
+        ${c.comment ? `<p class="text-xs text-inkSoft mt-1 leading-relaxed">${escapeHtml(c.comment)}</p>` : ''}
+      </div>`;
+        const list = (title, items, color) => items && items.length ? `
+      <div>
+        <p class="text-xs uppercase tracking-wider font-semibold mb-1.5 ${color}">${title}</p>
+        <ul class="list-disc pl-5 text-sm text-ink space-y-1">${items.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+      </div>` : '';
+        body = `
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <span class="font-display-cafe text-2xl text-ink">${d.total} <small class="text-sm text-inkSoft">/ ${d.max_total}</small></span>
+        <span class="text-xs ${d.words_ok ? 'text-sage' : 'text-amber-700'} font-medium">${aiEssayT('words')}: ${d.words} (${s.min}–${s.max})</span>
+      </div>
+      <div class="space-y-3">
+        ${bar(aiEssayT('content'), d.criteria.content)}
+        ${bar(aiEssayT('composition'), d.criteria.composition)}
+        ${bar(aiEssayT('language'), d.criteria.language)}
+        ${bar(aiEssayT('spelling'), d.criteria.spelling)}
+      </div>
+      ${list(aiEssayT('missing'), d.missing, 'text-rose-700')}
+      ${list(aiEssayT('strengths'), d.strengths, 'text-sage')}
+      ${list(aiEssayT('tips'), d.tips, 'text-sageMuted')}
+      <p class="text-[11px] text-inkSoft">${aiEssayT('note')}</p>`;
+      } else {
+        body = `${e.error ? `<p class="text-xs text-rose-700 mb-2">${aiEssayT('err')}</p>` : ''}
+      <button onclick="aiGradeEssay('${src}')" class="px-4 py-2 rounded-lg bg-sage text-white text-sm font-medium hover:bg-sageDark transition-colors">
+        ${e.error ? aiEssayT('retry') : aiEssayT('btn')}
+      </button>`;
+      }
+
+      return `
+    <div class="mt-4 p-5 rounded-xl bg-creamSoft border border-rule space-y-4">
+      <h4 class="font-semibold text-sm text-ink border-b border-rule pb-2">${aiEssayT('title')}</h4>
+      ${body}
+    </div>`;
+    }
+
+    async function aiGradeEssay(src) {
+      const s = aiEssaySource(src);
+      if (countWords(s.text) < 30) { showToast(aiEssayT('short')); return; }
+      state.aiEssay = state.aiEssay || {};
+      const key = src + '|' + essayHash(s.text);
+      state.aiEssay[key] = { loading: true };
+      render();
+
+      try {
+        const r = await fetch(API_BASE + '/api/evaluate-essay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            topic: s.topic,
+            title: s.title,
+            essay_text: s.text,
+            essay_language: s.subject.targetLang,
+            language: state.uiLang,
+            min_words: s.min,
+            max_words: s.max
+          })
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        state.aiEssay[key] = { data: await r.json() };
+      } catch (err) {
+        console.warn('AI essay grading failed', err);
+        state.aiEssay[key] = { error: true };
+      }
+      render();
+    }
+
+    const API_BASE = 'https://toronto-dozens-php-safe.trycloudflare.com'; // адресата каде што работи FastAPI backend-от
 
     const AI_TXT = {
       mk: { btn: 'Зошто е погрешно?', loading: 'AI објаснува...', title: 'AI објаснување', err: 'Не успеа врската со серверот. Обиди се повторно.', retry: 'Обиди се пак', none: '(нема одговор)' },
@@ -98,6 +214,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Матурко — Подготовка за Државна матура</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&family=Lora:ital,wght@0,600;0,700;1,400&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
@@ -325,6 +442,11 @@
       saveTestBtn: 'Зачувај тест',
       savedSuccess: 'Зачувано',
       newTestBtn: 'Нов тест',
+      smartTitle: 'Паметен избор на прашања',
+      smartDesc: 'Прво прашања што уште не си ги решавал, па оние во кои најмногу грешиш.',
+      smartStats: 'Нерешавани: {unseen} · Со грешки: {weak} · Совладани: {done}',
+      tagNew: 'Ново',
+      tagWeak: 'Честа грешка',
       // Essay
       essayGuidelinesTitle: 'Упатство за есеј',
       essayRuleWords: 'Должина: 300 – 400 зборови.',
@@ -462,6 +584,11 @@
       saveTestBtn: 'Ruaj testin',
       savedSuccess: 'U ruajt',
       newTestBtn: 'Test i ri',
+      smartTitle: 'Zgjedhje e zgjuar e pyetjeve',
+      smartDesc: 'Së pari pyetjet që nuk i ke zgjidhur ende, pastaj ato ku gabon më shumë.',
+      smartStats: 'Të pazgjidhura: {unseen} · Me gabime: {weak} · Të zotëruara: {done}',
+      tagNew: 'E re',
+      tagWeak: 'Gabim i shpeshtë',
       essayGuidelinesTitle: 'Udhëzime për esenë',
       essayRuleWords: 'Gjatësia: 300 – 400 fjalë.',
       essayRuleParts: '3 pjesë të ndara (Hyrja, Zhvillimi, Përfundimi) në rresht të ri me kryeradhë (Tab ose > 2 hapësira).',
@@ -593,6 +720,11 @@
       saveTestBtn: 'Testi kaydet',
       savedSuccess: 'Kaydedildi',
       newTestBtn: 'Yeni test',
+      smartTitle: 'Akıllı soru seçimi',
+      smartDesc: 'Önce henüz çözmediğin sorular, sonra en çok hata yaptıkların gelir.',
+      smartStats: 'Çözülmemiş: {unseen} · Hatalı: {weak} · Öğrenilmiş: {done}',
+      tagNew: 'Yeni',
+      tagWeak: 'Sık hata',
       essayGuidelinesTitle: 'Kompozisyon kılavuzu',
       essayRuleWords: 'Kelime sayısı: 300 – 400 kelime.',
       essayRuleParts: 'Yeni satırda satır başı girintisiyle (Tab veya > 2 boşluk) ayrılmış 3 bölüm (Giriş, Gelişme, Sonuç).',
@@ -724,6 +856,11 @@
       saveTestBtn: 'Save test',
       savedSuccess: 'Saved',
       newTestBtn: 'New test',
+      smartTitle: 'Smart question picking',
+      smartDesc: "Questions you haven't tried come first, then the ones you miss most.",
+      smartStats: 'Not tried: {unseen} · Missed: {weak} · Mastered: {done}',
+      tagNew: 'New',
+      tagWeak: 'Often missed',
       essayGuidelinesTitle: 'Essay guidelines',
       essayRuleWords: 'Length: 300 – 400 words.',
       essayRuleParts: '3 distinct parts (Introduction, Body, Conclusion) separated by a new line and first-line indentation (Tab or > 2 spaces).',
@@ -2346,6 +2483,9 @@
     testSavedNotice: false,
     testOnlyIncorrect: false,
     testOpenDerivations: {},
+    testSmart: true,      // паметен избор на прашања
+    testTags: {},         // qId -> 'new' | 'weak' за тековниот тест
+    qStats: {},           // статистика по прашање за најавен (Supabase) корисник
     // Essay state
     essaySelectedPromptIdx: 0,
     essayTitle: '',
@@ -2677,7 +2817,7 @@
     <path d="M208 188 C206 183, 210 179, 208 174" stroke="#2F7D5D" stroke-width="1.1" stroke-linecap="round"/>
     </svg>
     `;
-    }
+  }
 
     /*************************************************************************
      * 6. RENDERING ENGINE (MINIMALIST WARM CREAM & SAGE GREEN)
@@ -2732,10 +2872,10 @@
                 <button
                   onclick="setUiLang('${l.code}')"
                   class="px-2 py-1 rounded transition-colors ${
-      state.uiLang === l.code
-              ? 'bg-sun text-night font-semibold'
-              : 'text-white/70 hover:text-white'
-    }"
+              state.uiLang === l.code
+                      ? 'bg-sun text-night font-semibold'
+                      : 'text-white/70 hover:text-white'
+      }"
                 >${l.label}</button>
               `).join('')}
     </div>
@@ -2838,19 +2978,19 @@
       }
 
       const tabs = subject.isMath
-        ? [
-            { id: 'theory', label: t('tabTheoryMath') },
-            { id: 'test', label: t('tabTest') },
-            { id: 'simulation', label: t('tabSimMath') },
-            { id: 'saved', label: t('tabSavedMath') }
-          ]
-        : [
-            { id: 'theory', label: t('tabTheory') },
-            { id: 'test', label: t('tabTest') },
-            { id: 'essay', label: t('tabEssay') },
-            { id: 'simulation', label: t('tabSimLang') },
-            { id: 'saved', label: t('tabSavedLang') }
-          ];
+              ? [
+                { id: 'theory', label: t('tabTheoryMath') },
+                { id: 'test', label: t('tabTest') },
+                { id: 'simulation', label: t('tabSimMath') },
+                { id: 'saved', label: t('tabSavedMath') }
+              ]
+              : [
+                { id: 'theory', label: t('tabTheory') },
+                { id: 'test', label: t('tabTest') },
+                { id: 'essay', label: t('tabEssay') },
+                { id: 'simulation', label: t('tabSimLang') },
+                { id: 'saved', label: t('tabSavedLang') }
+              ];
 
       return `
     <div class="pt-4">
@@ -2868,10 +3008,10 @@
               <button
                 onclick="switchTab('${tab.id}')"
                 class="pb-2.5 text-xs sm:text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-      state.activeTab === tab.id
-              ? 'border-sage text-ink font-semibold'
-              : 'border-transparent text-inkSoft hover:text-ink'
-    }"
+              state.activeTab === tab.id
+                      ? 'border-sage text-ink font-semibold'
+                      : 'border-transparent text-inkSoft hover:text-ink'
+      }"
               >${tab.label}</button>
             `).join('')}
     </nav>
@@ -2938,10 +3078,10 @@
                 <button
                   onclick="toggleTopicCompletion('${topic.id}')"
                   class="px-5 py-2 rounded-lg text-sm font-medium transition-colors ${
-      isDone
-              ? 'bg-sageMist text-ink border border-sage'
-              : 'bg-sage text-white hover:bg-sageDark'
-    }"
+                isDone
+                        ? 'bg-sageMist text-ink border border-sage'
+                        : 'bg-sage text-white hover:bg-sageDark'
+        }"
                 >
                   ${isDone ? t('completedDone') : t('markCompleted')}
                 </button>
@@ -2972,21 +3112,21 @@
     </div>
 
     ${subject.categories.map(cat => {
-    let catTopics = subjectTopics.filter(tp => tp.categoryId === cat.id);
-    if (state.theoryFilter === 'incomplete' && authed && profile) {
-    catTopics = catTopics.filter(tp => !profile.completedTopics.includes(tp.id));
-    }
-    if (catTopics.length === 0) return '';
+        let catTopics = subjectTopics.filter(tp => tp.categoryId === cat.id);
+        if (state.theoryFilter === 'incomplete' && authed && profile) {
+          catTopics = catTopics.filter(tp => !profile.completedTopics.includes(tp.id));
+        }
+        if (catTopics.length === 0) return '';
 
-    return `
+        return `
               <div>
                 <h3 class="text-xs uppercase tracking-widest text-sageMuted font-semibold mb-2">
                   ${escapeHtml(getLocalizedField(cat.names))}
                 </h3>
                 <div class="divide-y divide-rule border-t border-b border-rule">
                   ${catTopics.map(tp => {
-      const done = authed && profile && profile.completedTopics.includes(tp.id);
-      return `
+          const done = authed && profile && profile.completedTopics.includes(tp.id);
+          return `
                       <button
                         onclick="openTopicLesson('${tp.id}')"
                         class="w-full text-left py-3.5 px-2 hover:bg-creamSoft/80 transition-colors flex items-center justify-between gap-4"
@@ -2997,11 +3137,11 @@
                         </span>
                       </button>
                     `;
-    }).join('')}
+        }).join('')}
                 </div>
               </div>
             `;
-    }).join('')}
+      }).join('')}
     </div>
     `;
     }
@@ -3028,10 +3168,10 @@
                   <button
                     onclick="state.testCount = ${cnt}; render();"
                     class="px-4 py-1.5 rounded-lg border text-sm font-medium transition-colors ${
-      state.testCount === cnt
-              ? 'bg-sage text-white border-sage'
-              : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
-    }"
+                state.testCount === cnt
+                        ? 'bg-sage text-white border-sage'
+                        : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
+        }"
                   >${cnt}</button>
                 `).join('')}
     </div>
@@ -3055,8 +3195,8 @@
     ${state.testTopicMode === 'custom' ? `
                 <div class="space-y-1.5 pt-2">
                   ${subjectTopics.map(tp => {
-      const checked = state.testSelectedTopics.includes(tp.id);
-      return `
+          const checked = state.testSelectedTopics.includes(tp.id);
+          return `
                       <label class="flex items-center gap-2.5 text-sm py-1 cursor-pointer">
                         <input
                           type="checkbox"
@@ -3067,10 +3207,27 @@
                         <span>${escapeHtml(getLocalizedField(tp.title))}</span>
                       </label>
                     `;
-    }).join('')}
+        }).join('')}
                 </div>
               ` : ''}
     </div>
+
+    ${isAuthenticated() ? (() => {
+          const pool = QUESTIONS.filter(q => q.subjectId === subject.id &&
+                  (state.testTopicMode !== 'custom' || state.testSelectedTopics.includes(q.topicId)));
+          const c = classifyPool(pool, getQuestionStats());
+          return `
+    <div class="pt-2 border-t border-rule">
+    <label class="flex items-start gap-2.5 cursor-pointer">
+    <input type="checkbox" ${state.testSmart ? 'checked' : ''} onchange="state.testSmart = this.checked; render();" class="accent-sage w-4 h-4 mt-0.5" />
+    <span>
+    <span class="block text-sm font-medium text-ink">${t('smartTitle')}</span>
+    <span class="block text-xs text-inkSoft mt-0.5">${t('smartDesc')}</span>
+    <span class="block text-xs text-sageMuted font-semibold mt-1.5">${t('smartStats', { unseen: c.unseen.length, weak: c.weak.length, done: c.mastered.length })}</span>
+    </span>
+    </label>
+    </div>`;
+        })() : ''}
 
     <div class="pt-2">
     <button onclick="startPracticeTest()" class="px-6 py-2.5 rounded-lg bg-sage hover:bg-sageDark text-white text-sm font-medium transition-colors">
@@ -3102,20 +3259,23 @@
 
             <!-- 5-Box Question Navigator -->
     ${renderFiveBoxNavigator({
-    questions,
-    answers: state.testAnswers,
-    currentIndex: idx,
-    windowStart: state.testNavWindowStart,
-    mode: 'active',
-    onSelect: 'selectTestQuestion',
-    onWindowChange: 'shiftTestNavWindow'
-    })}
+          questions,
+          answers: state.testAnswers,
+          currentIndex: idx,
+          windowStart: state.testNavWindowStart,
+          mode: 'active',
+          onSelect: 'selectTestQuestion',
+          onWindowChange: 'shiftTestNavWindow'
+        })}
 
             <!-- Clean Paper Question Area -->
     <div class="bg-creamSoft border border-rule rounded-xl p-6 sm:p-8 space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-inkSoft">
     <span class="font-semibold text-ink">${t('questionOf', { current: idx + 1, total: questions.length })}</span>
+    <span class="flex items-center gap-2">
+    ${state.testTags[q.id] ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${state.testTags[q.id] === 'weak' ? 'bg-rose-50 text-rose-700' : 'bg-sageMist text-sageDark'}">${t(state.testTags[q.id] === 'weak' ? 'tagWeak' : 'tagNew')}</span>` : ''}
     ${topic ? `<span>${escapeHtml(getLocalizedField(topic.title))}</span>` : ''}
+    </span>
     </div>
 
     ${renderQuestionInput(subject, q, state.testAnswers[q.id], 'answerPracticeQuestion')}
@@ -3152,8 +3312,8 @@
 
       // Determine displayed list based on "Show only incorrect" toggle
       const displayedIndices = allQuestions
-        .map((_, i) => i)
-        .filter(i => !state.testOnlyIncorrect || evaluateQuestion(allQuestions[i], state.testAnswers[allQuestions[i].id]).status !== 'correct');
+              .map((_, i) => i)
+              .filter(i => !state.testOnlyIncorrect || evaluateQuestion(allQuestions[i], state.testAnswers[allQuestions[i].id]).status !== 'correct');
 
       let activeDisplayPos = displayedIndices.indexOf(state.testCurrentIndex);
       if (activeDisplayPos === -1 && displayedIndices.length > 0) {
@@ -3179,10 +3339,10 @@
                   onclick="savePracticeTestResult()"
                   ${state.testSavedNotice ? 'disabled' : ''}
                   class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-      state.testSavedNotice
-              ? 'bg-sageMist text-ink border border-sage'
-              : 'bg-sage text-white hover:bg-sageDark'
-    }"
+              state.testSavedNotice
+                      ? 'bg-sageMist text-ink border border-sage'
+                      : 'bg-sage text-white hover:bg-sageDark'
+      }"
                 >${state.testSavedNotice ? t('savedSuccess') + ' ✓' : t('saveTestBtn')}</button>
               ` : `
                 <button onclick="openModal('account')" class="px-3.5 py-2 rounded-lg border border-rule text-xs font-medium text-ink hover:bg-creamSoft">
@@ -3200,10 +3360,10 @@
     <button
     onclick="toggleTestOnlyIncorrect()"
     class="px-3.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
-                state.testOnlyIncorrect
-                  ? 'bg-sage text-white border-sage'
-                  : 'bg-creamSoft border-rule text-ink hover:border-sage'
-              }"
+              state.testOnlyIncorrect
+                      ? 'bg-sage text-white border-sage'
+                      : 'bg-creamSoft border-rule text-ink hover:border-sage'
+      }"
     >${state.testOnlyIncorrect ? t('allQuestionsBtn') : t('onlyIncorrectBtn')}</button>
     </div>
 
@@ -3211,15 +3371,15 @@
             <p class="text-sm text-sage font-medium py-6">${t('noIncorrectMsg')}</p>
           ` : `
             ${renderFiveBoxNavigator({
-      questions: displayedIndices.map(i => allQuestions[i]),
-      originalIndices: displayedIndices,
-      answers: state.testAnswers,
-      currentIndex: state.testCurrentIndex,
-      windowStart: state.testNavWindowStart,
-      mode: 'review',
-      onSelect: 'selectTestQuestion',
-      onWindowChange: 'shiftTestNavWindow'
-    })}
+        questions: displayedIndices.map(i => allQuestions[i]),
+        originalIndices: displayedIndices,
+        answers: state.testAnswers,
+        currentIndex: state.testCurrentIndex,
+        windowStart: state.testNavWindowStart,
+        mode: 'review',
+        onSelect: 'selectTestQuestion',
+        onWindowChange: 'shiftTestNavWindow'
+      })}
 
             ${renderQuestionReviewCard(subject, currentQ, state.testCurrentIndex, allQuestions.length, state.testAnswers[currentQ.id], state.testOpenDerivations, 'toggleTestDerivation')}
 
@@ -3338,25 +3498,25 @@
     <p class="text-base sm:text-[17px] font-medium text-ink leading-relaxed">${escapeHtml(promptText)}</p>
     <div class="space-y-2.5">
     ${q.options.map((opt, idx) => {
-    const selected = currentVal === idx;
-    return `
+          const selected = currentVal === idx;
+          return `
                   <button
                     onclick="${handlerName}('${q.id}', ${idx})"
                     class="w-full text-left p-3.5 rounded-lg border transition-all flex items-center gap-3.5 ${
-      selected
-              ? 'bg-sageMist/70 border-sage text-ink font-medium'
-              : 'bg-cream/50 border-rule hover:border-sage text-ink'
-    }"
+                  selected
+                          ? 'bg-sageMist/70 border-sage text-ink font-medium'
+                          : 'bg-cream/50 border-rule hover:border-sage text-ink'
+          }"
                   >
                     <span class="w-7 h-7 rounded-full border flex items-center justify-center text-xs font-semibold shrink-0 ${
-      selected
-              ? 'bg-sage text-white border-sage'
-              : 'border-inkSoft/40 text-inkSoft'
-    }">${letters[idx] || (idx + 1)}</span>
+                  selected
+                          ? 'bg-sage text-white border-sage'
+                          : 'border-inkSoft/40 text-inkSoft'
+          }">${letters[idx] || (idx + 1)}</span>
                     <span class="text-sm sm:text-[15px]">${escapeHtml(getLocalizedField(opt))}</span>
                   </button>
                 `;
-    }).join('')}
+        }).join('')}
     </div>
     </div>
     `;
@@ -3372,25 +3532,25 @@
     </div>
     <div class="space-y-2.5">
     ${q.options.map((opt, idx) => {
-    const checked = selectedArr.includes(idx);
-    return `
+          const checked = selectedArr.includes(idx);
+          return `
                   <button
                     onclick="${handlerName}('${q.id}', ${idx}, 'multi')"
                     class="w-full text-left p-3.5 rounded-lg border transition-all flex items-center gap-3.5 ${
-      checked
-              ? 'bg-sageMist/70 border-sage text-ink font-medium'
-              : 'bg-cream/50 border-rule hover:border-sage text-ink'
-    }"
+                  checked
+                          ? 'bg-sageMist/70 border-sage text-ink font-medium'
+                          : 'bg-cream/50 border-rule hover:border-sage text-ink'
+          }"
                   >
                     <span class="w-5 h-5 rounded border flex items-center justify-center text-xs shrink-0 ${
-      checked
-              ? 'bg-sage text-white border-sage'
-              : 'border-inkSoft/40 bg-creamSoft'
-    }">${checked ? '✓' : ''}</span>
+                  checked
+                          ? 'bg-sage text-white border-sage'
+                          : 'border-inkSoft/40 bg-creamSoft'
+          }">${checked ? '✓' : ''}</span>
                     <span class="text-sm sm:text-[15px]">${escapeHtml(getLocalizedField(opt))}</span>
                   </button>
                 `;
-    }).join('')}
+        }).join('')}
     </div>
     </div>
     `;
@@ -3427,27 +3587,27 @@
       let optionsOrTextHtml = '';
       if (q.type === 'mc' || q.type === 'multi') {
         const userArr = q.type === 'mc'
-          ? (typeof userAns === 'number' ? [userAns] : [])
-          : (Array.isArray(userAns) ? userAns : []);
+                ? (typeof userAns === 'number' ? [userAns] : [])
+                : (Array.isArray(userAns) ? userAns : []);
         const correctArr = q.type === 'mc' ? [q.answer] : q.answer;
 
         optionsOrTextHtml = `
     <div class="space-y-2 mt-4">
     ${q.options.map((opt, optIdx) => {
-    const isCorrectOpt = correctArr.includes(optIdx);
-    const isUserOpt = userArr.includes(optIdx);
-    let rowStyle = 'border-rule bg-cream/40 text-inkSoft';
-    let badge = '';
+          const isCorrectOpt = correctArr.includes(optIdx);
+          const isUserOpt = userArr.includes(optIdx);
+          let rowStyle = 'border-rule bg-cream/40 text-inkSoft';
+          let badge = '';
 
-    if (isCorrectOpt) {
-    rowStyle = 'border-emerald-600 bg-emerald-50/80 text-emerald-950 font-medium';
-    badge = `<span class="text-xs font-semibold text-emerald-700">${t('correctAnswer')} ✓</span>`;
-    } else if (isUserOpt && !isCorrectOpt) {
-    rowStyle = 'border-rose-500 bg-rose-50/80 text-rose-950';
-    badge = `<span class="text-xs font-semibold text-rose-700">${t('yourAnswer')} ✕</span>`;
-    }
+          if (isCorrectOpt) {
+            rowStyle = 'border-emerald-600 bg-emerald-50/80 text-emerald-950 font-medium';
+            badge = `<span class="text-xs font-semibold text-emerald-700">${t('correctAnswer')} ✓</span>`;
+          } else if (isUserOpt && !isCorrectOpt) {
+            rowStyle = 'border-rose-500 bg-rose-50/80 text-rose-950';
+            badge = `<span class="text-xs font-semibold text-rose-700">${t('yourAnswer')} ✕</span>`;
+          }
 
-    return `
+          return `
                 <div class="p-3 rounded-lg border flex items-center justify-between gap-3 ${rowStyle}">
                   <div class="flex items-center gap-3">
                     <span class="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs font-semibold shrink-0">
@@ -3458,7 +3618,7 @@
                   ${badge}
                 </div>
               `;
-    }).join('')}
+        }).join('')}
     </div>
     `;
       } else {
@@ -3625,6 +3785,7 @@
     </div>
 
     ${state.essayFeedback ? renderEssayFeedbackPanel(state.essayFeedback) : ''}
+    ${renderAiEssayBlock('essay')}
     </div>
     </div>
     `;
@@ -3714,10 +3875,10 @@
     <button
     onclick="state.simShowOmr = !state.simShowOmr; render();"
     class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
-                    state.simShowOmr
-                      ? 'bg-sage text-white border-sage'
-                      : 'bg-creamSoft border-rule text-ink hover:border-sage'
-                  }"
+                state.simShowOmr
+                        ? 'bg-sage text-white border-sage'
+                        : 'bg-creamSoft border-rule text-ink hover:border-sage'
+        }"
     >${t('omrToggleBtn')}</button>
 
     <button
@@ -3737,18 +3898,18 @@
                 <button
                   onclick="state.simSubPart = 'test'; render();"
                   class="px-4 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-      state.simSubPart === 'test'
-              ? 'bg-sage text-white border-sage'
-              : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
-    }"
+                state.simSubPart === 'test'
+                        ? 'bg-sage text-white border-sage'
+                        : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
+        }"
                 >${t('part1Test')} (${questions.length})</button>
                 <button
                   onclick="state.simSubPart = 'essay'; render();"
                   class="px-4 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-      state.simSubPart === 'essay'
-              ? 'bg-sage text-white border-sage'
-              : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
-    }"
+                state.simSubPart === 'essay'
+                        ? 'bg-sage text-white border-sage'
+                        : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
+        }"
                 >${t('part2Essay')}</button>
               </div>
             ` : ''}
@@ -3757,14 +3918,14 @@
     <div class="${state.simShowOmr ? 'lg:col-span-7' : ''} space-y-5">
     ${(subject.isMath || state.simSubPart === 'test') ? `
                   ${renderFiveBoxNavigator({
-      questions,
-      answers: state.simAnswers,
-      currentIndex: idx,
-      windowStart: state.simNavWindowStart,
-      mode: 'active',
-      onSelect: 'selectSimQuestion',
-      onWindowChange: 'shiftSimNavWindow'
-    })}
+          questions,
+          answers: state.simAnswers,
+          currentIndex: idx,
+          windowStart: state.simNavWindowStart,
+          mode: 'active',
+          onSelect: 'selectSimQuestion',
+          onWindowChange: 'shiftSimNavWindow'
+        })}
 
                   <div class="bg-creamSoft border border-rule rounded-xl p-6 sm:p-7 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-inkSoft">
@@ -3843,8 +4004,8 @@
       const authed = isAuthenticated();
 
       const displayedIndices = allQuestions
-        .map((_, i) => i)
-        .filter(i => !state.simOnlyIncorrect || evaluateQuestion(allQuestions[i], state.simAnswers[allQuestions[i].id]).status !== 'correct');
+              .map((_, i) => i)
+              .filter(i => !state.simOnlyIncorrect || evaluateQuestion(allQuestions[i], state.simAnswers[allQuestions[i].id]).status !== 'correct');
 
       let activeDisplayPos = displayedIndices.indexOf(state.simCurrentIndex);
       if (activeDisplayPos === -1 && displayedIndices.length > 0) {
@@ -3875,10 +4036,10 @@
                   onclick="saveSimulationResult()"
                   ${state.simSavedNotice ? 'disabled' : ''}
                   class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-      state.simSavedNotice
-              ? 'bg-sageMist text-ink border border-sage'
-              : 'bg-sage text-white hover:bg-sageDark'
-    }"
+              state.simSavedNotice
+                      ? 'bg-sageMist text-ink border border-sage'
+                      : 'bg-sage text-white hover:bg-sageDark'
+      }"
                 >${state.simSavedNotice ? t('savedSuccess') + ' ✓' : t('saveSimBtn')}</button>
               ` : `
                 <button onclick="openModal('account')" class="px-3.5 py-2 rounded-lg border border-rule text-xs font-medium text-ink hover:bg-creamSoft">
@@ -3897,10 +4058,10 @@
     <button
     onclick="toggleSimOnlyIncorrect()"
     class="px-3.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
-                state.simOnlyIncorrect
-                  ? 'bg-sage text-white border-sage'
-                  : 'bg-creamSoft border-rule text-ink hover:border-sage'
-              }"
+              state.simOnlyIncorrect
+                      ? 'bg-sage text-white border-sage'
+                      : 'bg-creamSoft border-rule text-ink hover:border-sage'
+      }"
     >${state.simOnlyIncorrect ? t('allQuestionsBtn') : t('onlyIncorrectBtn')}</button>
     </div>
 
@@ -3908,15 +4069,15 @@
             <p class="text-sm text-sage font-medium py-4">${t('noIncorrectMsg')}</p>
           ` : `
             ${renderFiveBoxNavigator({
-      questions: displayedIndices.map(i => allQuestions[i]),
-      originalIndices: displayedIndices,
-      answers: state.simAnswers,
-      currentIndex: state.simCurrentIndex,
-      windowStart: state.simNavWindowStart,
-      mode: 'review',
-      onSelect: 'selectSimQuestion',
-      onWindowChange: 'shiftSimNavWindow'
-    })}
+        questions: displayedIndices.map(i => allQuestions[i]),
+        originalIndices: displayedIndices,
+        answers: state.simAnswers,
+        currentIndex: state.simCurrentIndex,
+        windowStart: state.simNavWindowStart,
+        mode: 'review',
+        onSelect: 'selectSimQuestion',
+        onWindowChange: 'shiftSimNavWindow'
+      })}
 
             ${renderQuestionReviewCard(subject, currentQ, state.simCurrentIndex, allQuestions.length, state.simAnswers[currentQ.id], state.simOpenDerivations, 'toggleSimDerivation')}
 
@@ -3940,6 +4101,7 @@
               <h3 class="font-editorial text-lg font-semibold text-ink">${t('part2Essay')}</h3>
               ${state.simEssayPrompt ? renderEssaySheet(state.simEssayPrompt, allQuestions.length + 1) : ''}
               ${renderEssayFeedbackPanel(essayFb)}
+              ${renderAiEssayBlock('sim')}
               ${state.simEssayText && state.simEssayText.trim() ? `
                 <div class="p-5 rounded-xl bg-creamSoft border border-rule space-y-2">
                   <span class="text-xs uppercase tracking-wider text-sageMuted font-semibold block">${t('submittedEssayLabel')}</span>
@@ -3963,8 +4125,8 @@
     <div
     onclick="selectSimQuestionFromOmr(${qIdx})"
     class="cursor-pointer px-2.5 py-1.5 rounded-lg flex items-center justify-between text-xs border ${
-    isCurrent ? 'border-sage bg-sageMist/50' : 'border-transparent hover:bg-cream'
-    }"
+                isCurrent ? 'border-sage bg-sageMist/50' : 'border-transparent hover:bg-cream'
+        }"
   >
   <span class="font-semibold w-7 text-ink">${qIdx + 1}.</span>
   <span class="px-2 py-0.5 rounded border text-[11px] ${
@@ -4454,6 +4616,7 @@
       if (idx === -1) profile.completedTopics.push(topicId);
       else profile.completedTopics.splice(idx, 1);
       persistProfileData();
+      Cloud.saveTopics(profile.completedTopics);
       render();
     }
 
@@ -4496,6 +4659,116 @@
       return result;
     }
 
+    /* ---------- Статистика по прашање и паметен избор на прашања ---------- */
+    // Еден ред по прашање (без дупликати) со статусот на одговорот
+    function attemptRows(questions, answers, source) {
+      const seen = new Set();
+      return questions
+        .filter(q => !seen.has(q.id) && seen.add(q.id))
+        .map(q => ({
+          question_id: q.id,
+          subject_id: q.subjectId,
+          topic_id: q.topicId,
+          status: evaluateQuestion(q, answers[q.id]).status,
+          source
+        }));
+    }
+
+    function addStat(stats, id, status, when) {
+      const s = stats[id] || (stats[id] = { seen: 0, wrong: 0, partial: 0, last: null });
+      s.seen += 1;
+      if (status === 'incorrect' || status === 'unanswered') s.wrong += 1;
+      if (status === 'partial') s.partial += 1;
+      if (!s.last || String(when) > String(s.last)) s.last = when;
+    }
+
+    // За демо профилот: статистика од зачуваните тестови и симулации
+    function statsFromSaved(profile) {
+      const stats = {};
+      [...(profile.savedTests || []), ...(profile.savedSimulations || [])].forEach(item => {
+        attemptRows((item.questionIds || []).map(getQuestion).filter(Boolean), item.answers || {}, '')
+          .forEach(r => addStat(stats, r.question_id, r.status, item.date));
+      });
+      return stats;
+    }
+
+    function getQuestionStats() {
+      if (state.activeMode === 'personal') return state.qStats || (state.qStats = {});
+      if (state.activeMode === 'demo') {
+        if (!state.demoProfile.qStats) state.demoProfile.qStats = statsFromSaved(state.demoProfile);
+        return state.demoProfile.qStats;
+      }
+      return {};
+    }
+
+    // Се повикува кога ќе заврши тест или симулација
+    function recordAttempts(questions, answers, source) {
+      if (!isAuthenticated()) return;
+      const rows = attemptRows(questions, answers, source);
+      const stats = getQuestionStats();
+      const now = new Date().toISOString();
+      rows.forEach(r => addStat(stats, r.question_id, r.status, now));
+      if (state.activeMode === 'personal') Cloud.logAttempts(rows);
+      else persistProfileData();
+    }
+
+    // 0 = секогаш точно, 1 = секогаш погрешно
+    function weakness(s) { return s && s.seen ? (s.wrong + 0.5 * s.partial) / s.seen : 0; }
+
+    function shuffled(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function classifyPool(pool, stats) {
+      const unseen = [], weak = [], mastered = [];
+      pool.forEach(q => {
+        const s = stats[q.id];
+        if (!s) unseen.push(q);
+        else if (weakness(s) > 0) weak.push(q);
+        else mastered.push(q);
+      });
+      return { unseen, weak, mastered };
+    }
+
+    /* Половина од тестот се нерешавани прашања, половина прашања со најмногу грешки.
+       Ако едната група нема доволно, другата ја пополнува; потоа совладани (најстарите прво). */
+    function buildSmartQuestionPool(subjectId, count, topicIds, stats) {
+      let pool = QUESTIONS.filter(q => q.subjectId === subjectId);
+      if (topicIds && topicIds.length > 0) pool = pool.filter(q => topicIds.includes(q.topicId));
+      if (pool.length === 0) return { questions: [], tags: {} };
+
+      const { unseen, weak, mastered } = classifyPool(pool, stats);
+      const u = shuffled(unseen);
+      const w = shuffled(weak).sort((a, b) =>
+        weakness(stats[b.id]) - weakness(stats[a.id]) || stats[b.id].wrong - stats[a.id].wrong);
+      const m = [...mastered].sort((a, b) => String(stats[a.id].last).localeCompare(String(stats[b.id].last)));
+
+      const n = Math.min(count, pool.length);
+      let nWeak = Math.min(w.length, Math.floor(n / 2));
+      const nUnseen = Math.min(u.length, n - nWeak);
+      nWeak = Math.min(w.length, n - nUnseen);
+
+      const tags = {};
+      u.slice(0, nUnseen).forEach(q => { tags[q.id] = 'new'; });
+      w.slice(0, nWeak).forEach(q => { tags[q.id] = 'weak'; });
+
+      const picked = [...u.slice(0, nUnseen), ...w.slice(0, nWeak)];
+      for (const q of m) { if (picked.length >= n) break; picked.push(q); }
+
+      const result = shuffled(picked);
+      // Ако се бараат повеќе прашања отколку што има во банката, прво се повторуваат слабите
+      const extra = [...w, ...shuffled(picked.filter(q => tags[q.id] !== 'weak'))];
+      while (result.length < count) {
+        for (const q of extra) { if (result.length < count) result.push(q); }
+      }
+      return { questions: result, tags };
+    }
+
     function startPracticeTest() {
       const subject = getSubject(state.activeSubjectId);
       let topicIds = null;
@@ -4506,8 +4779,14 @@
         }
         topicIds = state.testSelectedTopics;
       }
-      const qs = buildQuestionPool(subject.id, state.testCount, topicIds);
+      let qs, tags = {};
+      if (state.testSmart && isAuthenticated()) {
+        ({ questions: qs, tags } = buildSmartQuestionPool(subject.id, state.testCount, topicIds, getQuestionStats()));
+      } else {
+        qs = buildQuestionPool(subject.id, state.testCount, topicIds);
+      }
       state.testQuestions = qs;
+      state.testTags = tags;
       state.testAnswers = {};
       state.testCurrentIndex = 0;
       state.testNavWindowStart = 0;
@@ -4557,6 +4836,7 @@
     }
 
     function finishPracticeTest() {
+      recordAttempts(state.testQuestions, state.testAnswers, 'test');
       state.testPhase = 'review';
       state.testCurrentIndex = 0;
       state.testNavWindowStart = 0;
@@ -4614,6 +4894,9 @@
       }
       state.testSavedNotice = true;
       persistProfileData();
+      Cloud.save('saved_tests', state.testRetakeSavedId
+        ? profile.savedTests.find(x => x.id === state.testRetakeSavedId)
+        : profile.savedTests[0]);
       showToast(t('savedSuccess'));
       render();
     }
@@ -4667,6 +4950,9 @@
         });
       }
       persistProfileData();
+      Cloud.save('saved_essays', state.essayEditingId
+        ? profile.savedEssays.find(e => e.id === state.essayEditingId)
+        : profile.savedEssays[0]);
       showToast(t('savedSuccess'));
       render();
     }
@@ -4921,6 +5207,7 @@
 
     function finishMaturaSimulation() {
       stopSimTimer();
+      if (state.simPhase === 'active') recordAttempts(state.simQuestions, state.simAnswers, 'sim');
       const subject = getSubject(state.activeSubjectId);
       if (!subject.isMath) {
         state.simEssayFeedback = analyzeEssay(state.simEssayText, 260, 460);
@@ -4985,6 +5272,9 @@
 
       state.simSavedNotice = true;
       persistProfileData();
+      Cloud.save('saved_simulations', state.simRetakeSavedId
+        ? profile.savedSimulations.find(x => x.id === state.simRetakeSavedId)
+        : profile.savedSimulations[0]);
       showToast(t('savedSuccess'));
       render();
     }
@@ -5019,6 +5309,7 @@
       state.testCurrentIndex = 0;
       state.testNavWindowStart = 0;
       state.testRetakeSavedId = savedId;
+      state.testTags = {};
       state.testSavedNotice = false;
       state.testOnlyIncorrect = false;
       state.testOpenDerivations = {};
@@ -5032,6 +5323,7 @@
       if (!profile) return;
       profile.savedTests = profile.savedTests.filter(x => x.id !== savedId);
       persistProfileData();
+      Cloud.remove('saved_tests', savedId);
       render();
     }
 
@@ -5066,6 +5358,7 @@
       if (item) {
         item.title = newTitle;
         persistProfileData();
+        Cloud.save('saved_essays', item);
       }
       closeModal();
       render();
@@ -5076,6 +5369,7 @@
       if (!profile) return;
       profile.savedEssays = profile.savedEssays.filter(x => x.id !== essayId);
       persistProfileData();
+      Cloud.remove('saved_essays', essayId);
       render();
     }
 
@@ -5153,6 +5447,7 @@
       if (!profile || !profile.savedSimulations) return;
       profile.savedSimulations = profile.savedSimulations.filter(x => x.id !== simId);
       persistProfileData();
+      Cloud.remove('saved_simulations', simId);
       render();
     }
 
@@ -5256,16 +5551,146 @@
     };
   </script>
 
+<!-- Supabase: најава, зачувување во облак и статистика по прашање -->
+<script>
+  /* ===== ВНЕСИ ГИ ТВОИТЕ ПОДАТОЦИ: Supabase → Project Settings → API =====
+     anon (public) клучот смее да биде во фронтенд — заштитата ја прават RLS правилата. */
+  const SUPABASE_URL = 'https://euzixvfzbythefgafmtx.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_frO3aLYkhdwF58f2p5QCpg_TDOPduEx';
+
+  const sb = (window.supabase && !SUPABASE_URL.includes('YOUR-PROJECT'))
+          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+          : null;
+
+  const CLOUD_ERR = {
+    mk: 'Не успеа зачувувањето на серверот.',
+    sq: 'Ruajtja në server dështoi.',
+    tr: 'Sunucuya kaydedilemedi.',
+    en: 'Could not save to the server.'
+  };
+  const cloudErrText = () => CLOUD_ERR[state.uiLang] || CLOUD_ERR.mk;
+
+  // Претворање: објект во апликацијата <-> ред во базата
+  const ROWS = {
+    saved_tests: {
+      to: i => ({ id: i.id, subject_id: i.subjectId, date: i.date, question_ids: i.questionIds || [], answers: i.answers || {}, score: i.score, max_score: i.maxScore }),
+      from: r => ({ id: r.id, subjectId: r.subject_id, date: r.date, questionIds: r.question_ids || [], answers: r.answers || {}, score: Number(r.score), maxScore: r.max_score })
+    },
+    saved_essays: {
+      to: i => ({ id: i.id, subject_id: i.subjectId, title: i.title || '', prompt: i.prompt || '', date: i.date, text: i.text || '' }),
+      from: r => ({ id: r.id, subjectId: r.subject_id, title: r.title, prompt: r.prompt, date: r.date, text: r.text })
+    },
+    saved_simulations: {
+      to: i => ({ id: i.id, subject_id: i.subjectId, date: i.date, question_ids: i.questionIds || [], answers: i.answers || {}, score: i.score, max_score: i.maxScore, essay_prompt: i.essayPrompt || '', essay_text: i.essayText || '' }),
+      from: r => ({ id: r.id, subjectId: r.subject_id, date: r.date, questionIds: r.question_ids || [], answers: r.answers || {}, score: Number(r.score), maxScore: r.max_score, essayPrompt: r.essay_prompt, essayText: r.essay_text })
+    }
+  };
+
+  const Cloud = {
+    user: null,
+
+    on() { return Boolean(sb && this.user && state.activeMode === 'personal'); },
+
+    async run(request) {
+      try {
+        const { error } = await request;
+        if (error) throw error;
+      } catch (e) {
+        console.warn('Supabase', e);
+        showToast(cloudErrText());
+      }
+    },
+
+    // Го вчитува целиот профил на корисникот од базата во state.personalProfile
+    async loadAll() {
+      const u = this.user;
+      const list = table => sb.from(table).select('*').order('created_at', { ascending: false });
+      const [p, tests, essays, sims, stats] = await Promise.all([
+        sb.from('profiles').select('name, completed_topics').eq('id', u.id).maybeSingle(),
+        list('saved_tests'),
+        list('saved_essays'),
+        list('saved_simulations'),
+        sb.from('question_stats').select('question_id, seen, wrong, partial, last_seen')
+      ]);
+      const bad = [p, tests, essays, sims, stats].find(r => r.error);
+      if (bad) throw bad.error;
+
+      state.personalProfile = {
+        id: 'personal',
+        name: (p.data && p.data.name) || (u.user_metadata && u.user_metadata.name) || u.email.split('@')[0],
+        email: u.email,
+        completedTopics: (p.data && p.data.completed_topics) || [],
+        savedTests: tests.data.map(ROWS.saved_tests.from),
+        savedEssays: essays.data.map(ROWS.saved_essays.from),
+        savedSimulations: sims.data.map(ROWS.saved_simulations.from)
+      };
+      state.qStats = {};
+      stats.data.forEach(r => {
+        state.qStats[r.question_id] = { seen: r.seen, wrong: r.wrong, partial: r.partial, last: r.last_seen };
+      });
+      persistProfileData();
+    },
+
+    save(table, item) {
+      if (!this.on() || !item) return;
+      this.run(sb.from(table).upsert({ ...ROWS[table].to(item), user_id: this.user.id }, { onConflict: 'user_id,id' }));
+    },
+
+    remove(table, id) {
+      if (!this.on()) return;
+      this.run(sb.from(table).delete().eq('id', id));
+    },
+
+    saveTopics(list) {
+      if (!this.on()) return;
+      this.run(sb.from('profiles').update({ completed_topics: list, updated_at: new Date().toISOString() }).eq('id', this.user.id));
+    },
+
+    logAttempts(rows) {
+      if (!this.on() || !rows.length) return;
+      this.run(sb.from('question_attempts').insert(rows.map(r => ({ ...r, user_id: this.user.id }))));
+    },
+
+    /* Еднократно: ако корисникот имал локален профил од старата верзија (истата е-пошта),
+       а во облакот уште нема ништо, се префрла сè во базата. */
+    async importLocal(local) {
+      const p = state.personalProfile;
+      const cloudEmpty = !p.savedTests.length && !p.savedEssays.length && !p.savedSimulations.length && !p.completedTopics.length;
+      const n = k => (local && local[k] ? local[k].length : 0);
+      if (!cloudEmpty || !(n('savedTests') + n('savedEssays') + n('savedSimulations') + n('completedTopics'))) return false;
+
+      const uid = this.user.id;
+      const up = (table, items) => items && items.length
+              ? sb.from(table).upsert(items.map(i => ({ ...ROWS[table].to(i), user_id: uid })), { onConflict: 'user_id,id' })
+              : Promise.resolve({});
+      const attempts = [];
+      (local.savedTests || []).forEach(i => attempts.push(...attemptRows((i.questionIds || []).map(getQuestion).filter(Boolean), i.answers || {}, 'test')));
+      (local.savedSimulations || []).forEach(i => attempts.push(...attemptRows((i.questionIds || []).map(getQuestion).filter(Boolean), i.answers || {}, 'sim')));
+
+      const res = await Promise.all([
+        up('saved_tests', local.savedTests),
+        up('saved_essays', local.savedEssays),
+        up('saved_simulations', local.savedSimulations),
+        sb.from('profiles').update({ completed_topics: local.completedTopics || [] }).eq('id', uid),
+        attempts.length ? sb.from('question_attempts').insert(attempts.map(r => ({ ...r, user_id: uid }))) : Promise.resolve({})
+      ]);
+      const bad = res.find(r => r && r.error);
+      if (bad) throw bad.error;
+      return true;
+    }
+  };
+</script>
+
 <!-- Landing + најава (мора да е после главниот код) -->
 <script>
   /* Матурко: landing + регистрација / најава / демо.
      Мора да стои ПОСЛЕ главниот <script>. */
   (() => {
     const TXT = {
-      mk: { prog: 'Твојот напредок', pill: 'Државна матура 2027', h1: 'Учи паметно.', h2: 'Положи сигурно.', go: 'Продолжи со учење', h: 'Матурата, без паника.', sub: 'Теорија, тестови, есеј и целосна симулација на едно мирно место.', login: 'Најави се', signup: 'Регистрирај се', demo: 'Пробај го демото', guest: 'Разгледај како гостин', what: 'Што ќе најдеш внатре', f: [['Теорија', 'Кратки лекции со решени примери.'], ['Тестови', '15, 30 или 45 прашања, без временски притисок.'], ['Есеј', 'Проверка на должина и структура.'], ['Симулација', '240 минути, OMR лист и печатење.']], subj: 'Избери предмет', end: 'Седни, земи кафе и започни.', name: 'Име и презиме', mail: 'Е-пошта', pass: 'Лозинка (најмалку 6 знаци)', local: 'Профилот се чува само на овој уред.', exists: 'Веќе постои профил со оваа е-пошта. Најави се.', bad: 'Погрешна е-пошта или лозинка.', err: 'Прелистувачот не дозволи зачувување. Отвори ја страната преку https.', out: 'Одјави се', reset: 'Ресетирај демо', close: 'Затвори' },
-      sq: { prog: 'Përparimi yt', pill: 'Matura Shtetërore 2027', h1: 'Mëso me mend.', h2: 'Kalo me siguri.', go: 'Vazhdo mësimin', h: 'Matura, pa panik.', sub: 'Teori, teste, ese dhe simulim i plotë në një vend të qetë.', login: 'Kyçu', signup: 'Regjistrohu', demo: 'Provo demon', guest: 'Shiko si mysafir', what: 'Çfarë gjen brenda', f: [['Teoria', 'Mësime të shkurtra me shembuj.'], ['Teste', '15, 30 ose 45 pyetje, pa presion kohor.'], ['Ese', 'Kontroll i gjatësisë dhe strukturës.'], ['Simulim', '240 minuta, fletë OMR dhe printim.']], subj: 'Zgjidh lëndën', end: 'Ulu, merr një kafe dhe fillo.', name: 'Emri dhe mbiemri', mail: 'Email', pass: 'Fjalëkalimi (të paktën 6 shenja)', local: 'Profili ruhet vetëm në këtë pajisje.', exists: 'Ky email ka profil. Kyçu.', bad: 'Email ose fjalëkalim i gabuar.', err: 'Shfletuesi nuk lejoi ruajtjen. Hape faqen me https.', out: 'Dil', reset: 'Rivendos demon', close: 'Mbyll' },
-      tr: { prog: 'İlerlemen', pill: 'Devlet Matura 2027', h1: 'Akıllı çalış.', h2: 'Güvenle geç.', go: 'Çalışmaya devam et', h: 'Panik yapmadan sınava.', sub: 'Konu anlatımı, testler, kompozisyon ve tam simülasyon tek bir sakin yerde.', login: 'Giriş yap', signup: 'Kayıt ol', demo: 'Demoyu dene', guest: 'Misafir olarak gez', what: 'İçeride neler var', f: [['Teori', 'Çözümlü örneklerle kısa dersler.'], ['Testler', '15, 30 veya 45 soru, süre baskısı yok.'], ['Kompozisyon', 'Uzunluk ve yapı kontrolü.'], ['Simülasyon', '240 dakika, OMR formu ve yazdırma.']], subj: 'Dersini seç', end: 'Otur, kahveni al ve başla.', name: 'Ad ve soyad', mail: 'E-posta', pass: 'Şifre (en az 6 karakter)', local: 'Profil yalnızca bu cihazda saklanır.', exists: 'Bu e-posta kayıtlı. Giriş yapın.', bad: 'E-posta veya şifre hatalı.', err: 'Tarayıcı kayda izin vermedi. Sayfayı https ile açın.', out: 'Çıkış yap', reset: 'Demoyu sıfırla', close: 'Kapat' },
-      en: { prog: 'Your progress', pill: 'State Matura 2027', h1: 'Study smart.', h2: 'Pass with confidence.', go: 'Continue studying', h: 'The Matura, without the panic.', sub: 'Theory, tests, essay practice and a full simulation in one calm place.', login: 'Log in', signup: 'Sign up', demo: 'Try the demo', guest: 'Browse as a guest', what: 'What you get inside', f: [['Theory', 'Short lessons with worked examples.'], ['Tests', '15, 30 or 45 questions, untimed.'], ['Essay', 'Checks length and structure.'], ['Simulation', '240 minutes, OMR sheet and printing.']], subj: 'Pick a subject', end: 'Sit down, grab a coffee and start.', name: 'Full name', mail: 'Email', pass: 'Password (at least 6 characters)', local: 'Your profile is stored only on this device.', exists: 'That email already has a profile. Log in.', bad: 'Wrong email or password.', err: 'The browser blocked saving. Open the page over https.', out: 'Log out', reset: 'Reset demo', close: 'Close' }
+      mk: { prog: 'Твојот напредок', pill: 'Државна матура 2027', h1: 'Учи паметно.', h2: 'Положи сигурно.', go: 'Продолжи со учење', h: 'Матурата, без паника.', sub: 'Теорија, тестови, есеј и целосна симулација на едно мирно место.', login: 'Најави се', signup: 'Регистрирај се', demo: 'Пробај го демото', guest: 'Разгледај како гостин', what: 'Што ќе најдеш внатре', f: [['Теорија', 'Кратки лекции со решени примери.'], ['Тестови', '15, 30 или 45 прашања, без временски притисок.'], ['Есеј', 'Проверка на должина и структура.'], ['Симулација', '240 минути, OMR лист и печатење.']], subj: 'Избери предмет', end: 'Седни, земи кафе и започни.', name: 'Име и презиме', mail: 'Е-пошта', pass: 'Лозинка (најмалку 6 знаци)', local: 'Напредокот се чува на сервер и е достапен од секој уред.', exists: 'Веќе постои профил со оваа е-пошта. Најави се.', bad: 'Погрешна е-пошта или лозинка.', err: 'Нема врска со серверот. Обиди се повторно.', confirm: 'Ти испративме е-пошта. Потврди ја адресата, па најави се.', unconfirmed: 'Прво потврди ја е-поштата (провери го inbox-от и spam).', noCfg: 'Supabase не е поставен (SUPABASE_URL / SUPABASE_ANON_KEY).', out: 'Одјави се', reset: 'Ресетирај демо', close: 'Затвори' },
+      sq: { prog: 'Përparimi yt', pill: 'Matura Shtetërore 2027', h1: 'Mëso me mend.', h2: 'Kalo me siguri.', go: 'Vazhdo mësimin', h: 'Matura, pa panik.', sub: 'Teori, teste, ese dhe simulim i plotë në një vend të qetë.', login: 'Kyçu', signup: 'Regjistrohu', demo: 'Provo demon', guest: 'Shiko si mysafir', what: 'Çfarë gjen brenda', f: [['Teoria', 'Mësime të shkurtra me shembuj.'], ['Teste', '15, 30 ose 45 pyetje, pa presion kohor.'], ['Ese', 'Kontroll i gjatësisë dhe strukturës.'], ['Simulim', '240 minuta, fletë OMR dhe printim.']], subj: 'Zgjidh lëndën', end: 'Ulu, merr një kafe dhe fillo.', name: 'Emri dhe mbiemri', mail: 'Email', pass: 'Fjalëkalimi (të paktën 6 shenja)', local: 'Përparimi ruhet në server dhe është i qasshëm nga çdo pajisje.', exists: 'Ky email ka profil. Kyçu.', bad: 'Email ose fjalëkalim i gabuar.', err: 'Nuk ka lidhje me serverin. Provo përsëri.', confirm: 'Të dërguam një email. Konfirmo adresën, pastaj kyçu.', unconfirmed: 'Së pari konfirmo email-in (shiko inbox dhe spam).', noCfg: 'Supabase nuk është konfiguruar (SUPABASE_URL / SUPABASE_ANON_KEY).', out: 'Dil', reset: 'Rivendos demon', close: 'Mbyll' },
+      tr: { prog: 'İlerlemen', pill: 'Devlet Matura 2027', h1: 'Akıllı çalış.', h2: 'Güvenle geç.', go: 'Çalışmaya devam et', h: 'Panik yapmadan sınava.', sub: 'Konu anlatımı, testler, kompozisyon ve tam simülasyon tek bir sakin yerde.', login: 'Giriş yap', signup: 'Kayıt ol', demo: 'Demoyu dene', guest: 'Misafir olarak gez', what: 'İçeride neler var', f: [['Teori', 'Çözümlü örneklerle kısa dersler.'], ['Testler', '15, 30 veya 45 soru, süre baskısı yok.'], ['Kompozisyon', 'Uzunluk ve yapı kontrolü.'], ['Simülasyon', '240 dakika, OMR formu ve yazdırma.']], subj: 'Dersini seç', end: 'Otur, kahveni al ve başla.', name: 'Ad ve soyad', mail: 'E-posta', pass: 'Şifre (en az 6 karakter)', local: 'İlerlemen sunucuda saklanır, her cihazdan erişebilirsin.', exists: 'Bu e-posta kayıtlı. Giriş yapın.', bad: 'E-posta veya şifre hatalı.', err: 'Sunucuya bağlanılamadı. Tekrar deneyin.', confirm: 'Sana bir e-posta gönderdik. Adresini onayla, sonra giriş yap.', unconfirmed: 'Önce e-postanı onayla (gelen kutusu ve spam klasörüne bak).', noCfg: 'Supabase ayarlanmamış (SUPABASE_URL / SUPABASE_ANON_KEY).', out: 'Çıkış yap', reset: 'Demoyu sıfırla', close: 'Kapat' },
+      en: { prog: 'Your progress', pill: 'State Matura 2027', h1: 'Study smart.', h2: 'Pass with confidence.', go: 'Continue studying', h: 'The Matura, without the panic.', sub: 'Theory, tests, essay practice and a full simulation in one calm place.', login: 'Log in', signup: 'Sign up', demo: 'Try the demo', guest: 'Browse as a guest', what: 'What you get inside', f: [['Theory', 'Short lessons with worked examples.'], ['Tests', '15, 30 or 45 questions, untimed.'], ['Essay', 'Checks length and structure.'], ['Simulation', '240 minutes, OMR sheet and printing.']], subj: 'Pick a subject', end: 'Sit down, grab a coffee and start.', name: 'Full name', mail: 'Email', pass: 'Password (at least 6 characters)', local: 'Your progress is saved on the server and available on any device.', exists: 'That email already has a profile. Log in.', bad: 'Wrong email or password.', err: 'Could not reach the server. Please try again.', confirm: 'We sent you an email. Confirm your address, then log in.', unconfirmed: 'Confirm your email first (check your inbox and spam).', noCfg: 'Supabase is not configured (SUPABASE_URL / SUPABASE_ANON_KEY).', out: 'Log out', reset: 'Reset demo', close: 'Close' }
     };
     const L = () => TXT[state.uiLang] || TXT.mk;
     const ACC = 'maturko_accounts', SES = 'maturko_session';
@@ -5376,27 +5801,55 @@
       </form>`;
       dlg.querySelector('form').onsubmit = async e => {
         e.preventDefault();
-        const d = Object.fromEntries(new FormData(e.target));
+        const form = e.target;
+        const btn = form.querySelector('button:not([type])');
+        const d = Object.fromEntries(new FormData(form));
         const email = d.email.trim().toLowerCase();
-        const fail = m => { e.target.querySelector('.err').textContent = m; };
+        const msg = (m, ok) => {
+          const el = form.querySelector('.err');
+          el.textContent = m;
+          el.className = 'err text-xs ' + (ok ? 'text-sage font-medium' : 'text-rose-700');
+        };
+        if (!sb) return msg(s.noCfg);
+        btn.disabled = true;
         try {
-          const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email + ':' + d.password));
-          const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
-          const all = accounts();
+          let res;
           if (up) {
-            if (all[email]) return fail(s.exists);
-            const old = state.personalProfile;
-            const keep = (old.email || '').toLowerCase() === email;
-            const profile = keep ? { ...old, name: d.name.trim() } : { id: 'personal', name: d.name.trim(), email, completedTopics: [], savedTests: [], savedEssays: [], savedSimulations: [] };
-            all[email] = { hash, profile };
-            localStorage.setItem(ACC, JSON.stringify(all));
-          } else if (!all[email] || all[email].hash !== hash) return fail(s.bad);
-          state.personalProfile = all[email].profile;
-          enter('personal', email);
-        } catch { fail(s.err); }
+            res = await sb.auth.signUp({ email, password: d.password, options: { data: { name: d.name.trim() } } });
+            if (res.error) return msg(res.error.message);
+            // Supabase враќа корисник без identities кога е-поштата веќе е регистрирана
+            if (res.data.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0) return msg(s.exists);
+            if (!res.data.session) return msg(s.confirm, true); // треба потврда на е-пошта
+          } else {
+            res = await sb.auth.signInWithPassword({ email, password: d.password });
+            if (res.error) return msg(/confirm/i.test(res.error.message) ? s.unconfirmed : s.bad);
+          }
+          await afterLogin(res.data.user);
+        } catch (err) {
+          console.warn(err);
+          msg(s.err);
+        } finally {
+          btn.disabled = false;
+        }
       };
       if (!dlg.open) dlg.showModal();
     };
+
+    async function afterLogin(user) {
+      Cloud.user = user;
+      await Cloud.loadAll();
+      const key = user.email.toLowerCase();
+      const legacy = accounts()[key];
+      if (legacy && await Cloud.importLocal(legacy.profile)) {
+        const all = accounts();
+        delete all[key];
+        put(ACC, JSON.stringify(all));
+        await Cloud.loadAll();
+      }
+      enter('personal', 'personal');
+    }
+
+    const emptyPersonal = () => ({ id: 'personal', name: '', email: '', completedTopics: [], savedTests: [], savedEssays: [], savedSimulations: [] });
 
     // Чисти ги одговорите и есејот од претходниот корисник
     const clearWork = () => Object.assign(state, { essayTitle: '', essayText: '', essayFeedback: null, essayEditingId: null, testAnswers: {}, simAnswers: {}, simEssayText: '' });
@@ -5416,7 +5869,11 @@
     window.lpSubject = id => { if (!get(SES)) enter('guest', 'guest'); openSubject(id); scrollTo(0, 0); };
     window.lpDemo = () => enter('demo', 'demo');
     window.lpGuest = () => enter('guest', 'guest');
-    window.lpOut = () => {
+    window.lpOut = async () => {
+      if (sb && state.activeMode === 'personal') { try { await sb.auth.signOut(); } catch (e) {} }
+      Cloud.user = null;
+      state.qStats = {};
+      state.personalProfile = emptyPersonal();
       put(SES, '');
       state.activeMode = 'guest';
       state.view = 'landing';
@@ -5441,16 +5898,6 @@
       document.getElementById('app-shell').innerHTML = landing();
     };
 
-    const appPersist = persistProfileData;
-    persistProfileData = () => {
-      appPersist();
-      const all = accounts(), email = get(SES);
-      if (state.activeMode === 'personal' && all[email]) {
-        all[email].profile = state.personalProfile;
-        put(ACC, JSON.stringify(all));
-      }
-    };
-
     // Старото копче за профил сега отвора најава или одјава
     const appModal = openModal;
     openModal = m => {
@@ -5466,10 +5913,20 @@
     };
 
     const session = get(SES);
-    if (!session) state.view = 'landing';
-    else if (session === 'demo' || session === 'guest') state.activeMode = session;
-    else if (accounts()[session]) { state.activeMode = 'personal'; state.personalProfile = accounts()[session].profile; }
-    else state.view = 'landing';
+    if (session === 'demo' || session === 'guest') {
+      state.activeMode = session;
+    } else if (session === 'personal' && sb) {
+      // Веднаш се прикажува кешираниот профил, а потоа се освежува од Supabase
+      state.activeMode = 'personal';
+      sb.auth.getSession().then(async ({ data }) => {
+        if (!data.session) return lpOut();
+        Cloud.user = data.session.user;
+        try { await Cloud.loadAll(); render(); }
+        catch (e) { console.warn(e); showToast(cloudErrText()); }
+      });
+    } else {
+      state.view = 'landing';
+    }
   })();
 </script>
 </body>

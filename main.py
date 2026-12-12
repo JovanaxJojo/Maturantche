@@ -1,5 +1,6 @@
 import os
 import re
+import json
 from typing import Optional
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -9,6 +10,100 @@ from openai import OpenAI
 from pydantic import BaseModel
 
 app = FastAPI()
+
+class EssayRequest(BaseModel):
+    topic: str
+    title: Optional[str] = ""
+    essay_text: str
+    essay_language: Optional[str] = "mk"   # јазикот на кој е напишан есејот
+    language: Optional[str] = "mk"         # јазикот на повратната информација
+    min_words: int = 260
+    max_words: int = 460
+
+
+CRITERIA = {"content": 5, "composition": 3, "language": 3, "spelling": 2}
+
+
+def extract_json(text: str):
+    text = re.sub(r"```(?:json)?", "", text)
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end == -1:
+        return None
+    try:
+        return json.loads(text[start:end + 1])
+    except Exception:
+        return None
+
+
+def clamp_score(value, maximum):
+    try:
+        v = float(value)
+    except Exception:
+        v = 0
+    return max(0, min(maximum, round(v * 2) / 2))   # чекор од 0.5
+
+
+def as_list(value):
+    return [str(x) for x in value][:6] if isinstance(value, list) else []
+
+
+@app.post("/api/evaluate-essay")
+def evaluate_essay(req: EssayRequest):
+    words = len(req.essay_text.split())
+    if words < 30:
+        raise HTTPException(status_code=400, detail="Есејот е прекраток за оценување.")
+
+    fb_lang = LANG_NAMES.get(req.language or "mk", "македонски")
+    essay_lang = LANG_NAMES.get(req.essay_language or "mk", "македонски")
+    words_ok = req.min_words <= words <= req.max_words
+
+    system = (
+        "Ти си строг но праведен оценувач на есеј за Државна матура. "
+        f"Есејот е напишан на {essay_lang} јазик. Оценувај според овие критериуми "
+        "(максимум 13 поени): content (Содржина, макс 5: следење на темата, аргументи, примери), "
+        "composition (Композиција, макс 3: јасен вовед, разработка и заклучок во посебни пасуси, логичен редослед), "
+        "language (Јазик, макс 3: богат и прецизен речник, стил, реченична структура), "
+        "spelling (Правопис, макс 2: правопис и интерпункција). "
+        "Ако се наведени две теми, ученикот избрал една од нив: препознај која и оцени според неа. "
+        "Ако есејот не ја следи темата, content мора да е низок. "
+        "Не ги преценувај поените. Во missing наведи конкретно што недостасува или е слабо "
+        "(на пр. нема заклучок, нема втор аргумент, пасусите не се одвоени, наведени грешки со примери од текстот). "
+        f"Целата повратна информација напиши ја на {fb_lang} јазик. "
+        "Врати САМО валиден JSON, без друг текст и без markdown, во овој облик: "
+        '{"content":{"score":0,"comment":""},"composition":{"score":0,"comment":""},'
+        '"language":{"score":0,"comment":""},"spelling":{"score":0,"comment":""},'
+        '"missing":["..."],"strengths":["..."],"tips":["..."]} '
+        "Секој comment е највеќе 2 реченици; missing, strengths и tips имаат по 2 до 4 кратки ставки."
+    )
+    user = (
+        f"Тема: {req.topic}\n"
+        f"Наслов: {req.title or '(нема)'}\n"
+        f"Очекувана должина: {req.min_words}-{req.max_words} збора. Број на зборови: {words}.\n\n"
+        f"Есеј:\n{req.essay_text}"
+    )
+
+    raw = ask_llm(system, user, max_tokens=2500, temperature=0.2)
+    data = extract_json(raw)
+    if not isinstance(data, dict):
+        return {"words": words, "words_ok": words_ok, "raw": raw}
+
+    criteria, total = {}, 0
+    for key, maximum in CRITERIA.items():
+        item = data.get(key) if isinstance(data.get(key), dict) else {}
+        score = clamp_score(item.get("score", 0), maximum)
+        total += score
+        criteria[key] = {"score": score, "max": maximum, "comment": str(item.get("comment", ""))}
+
+    return {
+        "words": words,
+        "words_ok": words_ok,
+        "criteria": criteria,
+        "total": total,
+        "max_total": sum(CRITERIA.values()),
+        "missing": as_list(data.get("missing")),
+        "strengths": as_list(data.get("strengths")),
+        "tips": as_list(data.get("tips")),
+    }
 
 # Во продукција замени го "*" со адресата на твојот сајт, на пр. ["https://maturko.mk"]
 app.add_middleware(
