@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Матурко</title>
+<meta name="description" content="Мирна и структурирана подготовка за Државна матура.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<style>
+:root{
+  --bg:#2b2822; --bg-2:#332f28; --line:#48433a;
+  --text:#f4f0e6; --muted:#b9b3a4; --sage:#7f8c6d;
+  --btn:#3f4c3d; --btn-hover:#4b5a48;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--sage);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+
+/* nav */
+header .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:28px;padding-bottom:28px}
+.logo{font-family:var(--serif);font-weight:700;font-size:22px;text-decoration:none}
+.nav-r{display:flex;align-items:center;gap:20px}
+.langs{display:flex;gap:4px}
+.langs button{font:500 13px var(--sans);color:var(--muted);background:none;border:0;padding:6px 10px;border-radius:4px;cursor:pointer}
+.langs button:hover{color:var(--text)}
+.langs button[aria-pressed="true"]{background:var(--btn);color:var(--text)}
+.btn{display:inline-block;font:600 16px var(--sans);text-decoration:none;color:var(--text);background:var(--btn);padding:15px 30px;border-radius:6px;border:0;cursor:pointer;transition:background .15s,transform .15s}
+.btn:hover{background:var(--btn-hover)}
+.btn:active{transform:translateY(1px)}
+.btn.sm{font-size:14px;padding:9px 18px}
+
+/* hero */
+.hero{text-align:center;padding:72px 0 88px}
+.pill{display:inline-block;font:500 14px var(--sans);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 16px;margin-bottom:36px}
+.pill b{color:var(--sage);font-weight:600}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(44px,8vw,88px);line-height:1.04;letter-spacing:-.02em}
+.sub{max-width:560px;margin:28px auto 40px;color:var(--muted);font-size:19px}
+.note{margin-top:20px;font-size:14px;color:var(--muted)}
+
+/* preview card */
+.preview{max-width:560px;margin:72px auto 0;text-align:left;background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:28px}
+.preview-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
+.preview-h h3{font-family:var(--serif);font-size:20px}
+.preview-h span{font-size:13px;color:var(--muted)}
+.row{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:3px}
+
+/* features */
+section.feat{border-top:1px solid var(--line);padding:88px 0}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,4.5vw,44px);line-height:1.15;letter-spacing:-.01em;max-width:640px}
+.list{margin-top:48px;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;padding:28px 0;border-bottom:1px solid var(--line)}
+.item h3{font-family:var(--serif);font-size:24px}
+.item p{color:var(--muted);font-size:17px}
+
+/* final */
+.final{border-top:1px solid var(--line);padding:96px 0;text-align:center}
+.final h2{margin:0 auto 36px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between}
+
+@media (max-width:680px){
+  header .wrap{flex-wrap:wrap;gap:14px}
+  .hero{padding:48px 0 64px}
+  .item{grid-template-columns:1fr;gap:8px}
+  .row{grid-template-columns:100px 1fr}
+  .nav-r .btn{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="./">Матурко</a>
+    <div class="nav-r">
+      <div class="langs" role="group" aria-label="Language">
+        <button data-lang="mk">MK</button>
+        <button data-lang="sq">SQ</button>
+        <button data-lang="tr">TR</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <a class="btn sm" href="app.html#subjects-list" data-i18n="cta">Започни со учење</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="pill" data-i18n="pill">Подготовка за Државна матура 2026</span>
+      <h1><span data-i18n="h1a">Учи спокојно.</span><br><span data-i18n="h1b">Положи подобро.</span></h1>
+      <p class="sub" data-i18n="sub">Мирна и структурирана подготовка за Државна матура — со вештачка интелигенција која ги оценува твоите одговори и есеи.</p>
+      <a class="btn" href="app.html#subjects-list" data-i18n="cta">Започни со учење</a>
+      <p class="note" data-i18n="note">На македонски, албански, турски и англиски.</p>
+
+      <div class="preview" aria-hidden="true">
+        <div class="preview-h">
+          <h3 data-i18n="pv_title">Повратна информација за есеј</h3>
+          <span data-i18n="pv_tag">Пример</span>
+        </div>
+        <div class="row"><span data-i18n="c1">Содржина</span><div class="bar"><i style="width:80%"></i></div></div>
+        <div class="row"><span data-i18n="c2">Композиција</span><div class="bar"><i style="width:65%"></i></div></div>
+        <div class="row"><span data-i18n="c3">Јазик</span><div class="bar"><i style="width:90%"></i></div></div>
+        <div class="row"><span data-i18n="c4">Правопис</span><div class="bar"><i style="width:75%"></i></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feat">
+    <div class="wrap">
+      <h2 data-i18n="ft">Сè што ти треба на едно место</h2>
+      <div class="list">
+        <div class="item"><h3 data-i18n="f1t">Повратна информација за одговори</h3><p data-i18n="f1d">Одговори на прашање и добиј јасно објаснување во споредба со клучот.</p></div>
+        <div class="item"><h3 data-i18n="f2t">Оценување на есеј</h3><p data-i18n="f2d">Испрати есеј и добиј оценка по критериумите: содржина, композиција, јазик и правопис — до 13 поени.</p></div>
+        <div class="item"><h3 data-i18n="f3t">Слушај и зборувај</h3><p data-i18n="f3d">Слушај го текстот на глас или одговарај усно — говорот се претвора во текст.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2 data-i18n="fin">Подготвен си? Почни од првиот предмет.</h2>
+      <a class="btn" href="app.html#subjects-list" data-i18n="cta">Започни со учење</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>Матурко</span><span data-i18n="foot">Мирна подготовка за Државна матура.</span></div>
+</footer>
+
+<script>
+const T = {
+  mk:{pill:"Подготовка за Државна матура 2026",h1a:"Учи спокојно.",h1b:"Положи подобро.",sub:"Мирна и структурирана подготовка за Државна матура — со вештачка интелигенција која ги оценува твоите одговори и есеи.",cta:"Започни со учење",note:"На македонски, албански, турски и англиски.",pv_title:"Повратна информација за есеј",pv_tag:"Пример",c1:"Содржина",c2:"Композиција",c3:"Јазик",c4:"Правопис",ft:"Сè што ти треба на едно место",f1t:"Повратна информација за одговори",f1d:"Одговори на прашање и добиј јасно објаснување во споредба со клучот.",f2t:"Оценување на есеј",f2d:"Испрати есеј и добиј оценка по критериумите: содржина, композиција, јазик и правопис — до 13 поени.",f3t:"Слушај и зборувај",f3d:"Слушај го текстот на глас или одговарај усно — говорот се претвора во текст.",fin:"Подготвен си? Почни од првиот предмет.",foot:"Мирна подготовка за Државна матура."},
+  sq:{pill:"Përgatitje për Maturën Shtetërore 2026",h1a:"Mëso me qetësi.",h1b:"Kalo më mirë.",sub:"Përgatitje e qetë dhe e strukturuar për Maturën Shtetërore — me inteligjencë artificiale që vlerëson përgjigjet dhe esetë e tua.",cta:"Fillo mësimin",note:"Në maqedonisht, shqip, turqisht dhe anglisht.",pv_title:"Komente për esenë",pv_tag:"Shembull",c1:"Përmbajtja",c2:"Kompozicioni",c3:"Gjuha",c4:"Drejtshkrimi",ft:"Gjithçka që të duhet, në një vend",f1t:"Komente për përgjigjet",f1d:"Përgjigju një pyetjeje dhe merr shpjegim të qartë në krahasim me çelësin.",f2t:"Vlerësimi i esesë",f2d:"Dërgo një ese dhe merr vlerësim sipas kritereve: përmbajtja, kompozicioni, gjuha dhe drejtshkrimi — deri në 13 pikë.",f3t:"Dëgjo dhe fol",f3d:"Dëgjo tekstin me zë ose përgjigju me gojë — fjala shndërrohet në tekst.",fin:"Gati? Fillo me lëndën e parë.",foot:"Përgatitje e qetë për Maturën Shtetërore."},
+  tr:{pill:"Devlet Matura 2026 hazırlığı",h1a:"Sakin öğren.",h1b:"Daha iyi geç.",sub:"Devlet Maturası için sakin ve düzenli hazırlık — cevaplarını ve kompozisyonlarını değerlendiren yapay zekâ ile.",cta:"Öğrenmeye başla",note:"Makedonca, Arnavutça, Türkçe ve İngilizce.",pv_title:"Kompozisyon geri bildirimi",pv_tag:"Örnek",c1:"İçerik",c2:"Kurgu",c3:"Dil",c4:"Yazım",ft:"İhtiyacın olan her şey tek yerde",f1t:"Cevaplara geri bildirim",f1d:"Bir soruyu yanıtla, anahtarla karşılaştırılmış net bir açıklama al.",f2t:"Kompozisyon değerlendirme",f2d:"Kompozisyonunu gönder; içerik, kurgu, dil ve yazım ölçütlerine göre 13 puana kadar değerlendirme al.",f3t:"Dinle ve konuş",f3d:"Metni sesli dinle ya da sözlü yanıtla — konuşma metne çevrilir.",fin:"Hazır mısın? İlk dersle başla.",foot:"Devlet Matura için sakin hazırlık."},
+  en:{pill:"State Matura 2026 prep",h1a:"Study calmly.",h1b:"Pass better.",sub:"Calm, structured preparation for the State Matura — with AI that evaluates your answers and essays.",cta:"Start learning",note:"In Macedonian, Albanian, Turkish and English.",pv_title:"Essay feedback",pv_tag:"Example",c1:"Content",c2:"Structure",c3:"Language",c4:"Spelling",ft:"Everything you need in one place",f1t:"Feedback on your answers",f1d:"Answer a question and get a clear explanation compared against the answer key.",f2t:"Essay evaluation",f2d:"Submit an essay and get scored on content, structure, language and spelling — up to 13 points.",f3t:"Listen and speak",f3d:"Hear the text read aloud or answer out loud — your speech is turned into text.",fin:"Ready? Start with your first subject.",foot:"Calm preparation for the State Matura."}
+};
+const KEY = "maturko-lang";
+function setLang(l){
+  if(!T[l]) l = "mk";
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T[l][el.dataset.i18n]; });
+  document.querySelectorAll(".langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+  try { localStorage.setItem(KEY, l); } catch(e){}
+}
+document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+let saved = "mk";
+try { saved = localStorage.getItem(KEY) || "mk"; } catch(e){}
+setLang(saved);
+</script>
+</body>
+</html>
