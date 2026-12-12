@@ -3562,6 +3562,8 @@
     <p class="text-base sm:text-[17px] font-medium text-ink leading-relaxed">${escapeHtml(promptText)}</p>
     <input
     type="text"
+    id="open-${q.id}"
+    autocomplete="off"
     value="${escapeHtml(textVal)}"
     oninput="${handlerName}('${q.id}', this.value, 'open')"
     placeholder="${t('fillInPlaceholder')}"
@@ -3868,7 +3870,7 @@
     ${t('exitFocusBtn')} · ${escapeHtml(getLocalizedField(subject.names))}
     </button>
     <span class="text-rule">|</span>
-    <span class="font-mono font-semibold text-ink">${formatTimer(state.simSecondsLeft)}</span>
+    <span id="sim-timer" class="font-mono font-semibold text-ink">${formatTimer(state.simSecondsLeft)}</span>
     </div>
 
     <div class="flex items-center gap-2.5">
@@ -5129,7 +5131,9 @@
           state.simSecondsLeft = 0;
           finishMaturaSimulation();
         } else {
-          render();
+          // Само часовникот се освежува, за да не се губи фокусот при пишување
+          const clock = document.getElementById('sim-timer');
+          if (clock) clock.textContent = formatTimer(state.simSecondsLeft);
         }
       }, 1000);
 
@@ -5432,7 +5436,9 @@
           state.simSecondsLeft = 0;
           finishMaturaSimulation();
         } else {
-          render();
+          // Само часовникот се освежува, за да не се губи фокусот при пишување
+          const clock = document.getElementById('sim-timer');
+          if (clock) clock.textContent = formatTimer(state.simSecondsLeft);
         }
       }, 1000);
 
@@ -7112,7 +7118,7 @@
   /* ===== ВНЕСИ ГИ ТВОИТЕ ПОДАТОЦИ: Supabase → Project Settings → API =====
      anon (public) клучот смее да биде во фронтенд — заштитата ја прават RLS правилата. */
   const SUPABASE_URL = 'https://brmfzobfkuanaqobatqj.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_4MIEVmFmcwuoDeR0QJ_KUQ_vcYZNM-s';
+  const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
 
   const sb = (window.supabase && !SUPABASE_ANON_KEY.includes('YOUR-ANON'))
           ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -7444,11 +7450,16 @@
     const appRender = render;
     render = () => {
       if (state.view !== 'landing') {
-        const old = document.getElementById('sim-essay');
-        const keep = old && document.activeElement === old ? [old.selectionStart, old.selectionEnd, old.scrollTop] : null;
+        const old = document.activeElement;
+        const typing = old && old.id && (old.tagName === 'TEXTAREA' || (old.tagName === 'INPUT' && old.type === 'text'));
+        const keep = typing ? [old.id, old.selectionStart, old.selectionEnd, old.scrollTop] : null;
         appRender();
-        const next = keep && document.getElementById('sim-essay');
-        if (next) { next.focus({ preventScroll: true }); next.setSelectionRange(keep[0], keep[1]); next.scrollTop = keep[2]; }
+        const next = keep && document.getElementById(keep[0]);
+        if (next) {
+          next.focus({ preventScroll: true });
+          try { next.setSelectionRange(keep[1], keep[2]); } catch (e) {}
+          next.scrollTop = keep[3];
+        }
         return;
       }
       document.getElementById('app-shell').innerHTML = landing();
