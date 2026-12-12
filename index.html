@@ -3,6 +3,97 @@
 
 <html lang="mk">
 <head>
+  <script>
+    const API_BASE = 'https://name-referenced-partial-mins.trycloudflare.com'; // адресата каде што работи FastAPI backend-от
+
+    const AI_TXT = {
+      mk: { btn: 'Зошто е погрешно?', loading: 'AI објаснува...', title: 'AI објаснување', err: 'Не успеа врската со серверот. Обиди се повторно.', retry: 'Обиди се пак', none: '(нема одговор)' },
+      sq: { btn: 'Pse është e gabuar?', loading: 'AI po shpjegon...', title: 'Shpjegim nga AI', err: 'Lidhja me serverin dështoi. Provo përsëri.', retry: 'Provo përsëri', none: '(pa përgjigje)' },
+      tr: { btn: 'Neden yanlış?', loading: 'AI açıklıyor...', title: 'AI açıklaması', err: 'Sunucuya bağlanılamadı. Tekrar deneyin.', retry: 'Tekrar dene', none: '(cevap yok)' },
+      en: { btn: 'Why is it wrong?', loading: 'AI is explaining...', title: 'AI explanation', err: 'Could not reach the server. Please try again.', retry: 'Try again', none: '(no answer)' }
+    };
+    const aiT = k => (AI_TXT[state.uiLang] || AI_TXT.mk)[k];
+
+    function aiOptText(q, i) { return getLocalizedField(q.options[i]); }
+
+    function aiStudentAnswer(q, ans) {
+      if (q.type === 'mc') return typeof ans === 'number' ? aiOptText(q, ans) : '';
+      if (q.type === 'multi') return Array.isArray(ans) ? ans.map(i => aiOptText(q, i)).join('; ') : '';
+      return typeof ans === 'string' ? ans.trim() : '';
+    }
+
+    function aiCorrectKey(q) {
+      let key;
+      if (q.type === 'mc') key = aiOptText(q, q.answer);
+      else if (q.type === 'multi') key = q.answer.map(i => aiOptText(q, i)).join('; ');
+      else key = q.accepted.join(' / ');
+      if (q.solution) key += ' | ' + getLocalizedField(q.solution);
+      return key;
+    }
+
+    function aiKey(q, ans) { return q.id + '|' + JSON.stringify(ans ?? null); }
+
+    function renderAiExplainBlock(q, userAns, res, src) {
+      if (res.status === 'correct') return '';
+      state.aiExplanations = state.aiExplanations || {};
+      state.aiLoading = state.aiLoading || {};
+      state.aiErrors = state.aiErrors || {};
+      const key = aiKey(q, userAns);
+      const text = state.aiExplanations[key];
+
+      let body;
+      if (state.aiLoading[key]) {
+        body = `<p class="text-sm text-inkSoft animate-pulse">${aiT('loading')}</p>`;
+      } else if (text) {
+        body = `<p class="text-xs uppercase tracking-wider text-sageMuted font-semibold mb-1.5">${aiT('title')}</p>
+            <div class="text-sm text-ink leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</div>`;
+      } else {
+        body = `${state.aiErrors[key] ? `<p class="text-xs text-rose-700 mb-2">${aiT('err')}</p>` : ''}
+            <button onclick="explainWithAi('${q.id}', '${src}')"
+              class="px-3.5 py-1.5 rounded-lg bg-sage text-white text-xs font-medium hover:bg-sageDark transition-colors">
+              ${state.aiErrors[key] ? aiT('retry') : aiT('btn')}
+            </button>`;
+      }
+      return `<div class="pt-3 border-t border-rule/70">${body}</div>`;
+    }
+
+    async function explainWithAi(qId, src) {
+      const q = getQuestion(qId);
+      if (!q) return;
+      const ans = (src === 'sim' ? state.simAnswers : state.testAnswers)[qId];
+      const key = aiKey(q, ans);
+      state.aiLoading = state.aiLoading || {};
+      state.aiErrors = state.aiErrors || {};
+      state.aiExplanations = state.aiExplanations || {};
+
+      state.aiLoading[key] = true;
+      delete state.aiErrors[key];
+      render();
+
+      try {
+        const r = await fetch(API_BASE + '/api/evaluate-answer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subject: getLocalizedField(getSubject(q.subjectId).names),
+            question: getLocalizedField(q.prompt),
+            correct_key: aiCorrectKey(q),
+            student_answer: aiStudentAnswer(q, ans) || aiT('none'),
+            language: state.uiLang
+          })
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const data = await r.json();
+        state.aiExplanations[key] = data.feedback;
+      } catch (e) {
+        console.warn('AI explanation failed', e);
+        state.aiErrors[key] = true;
+      } finally {
+        delete state.aiLoading[key];
+        render();
+      }
+    }
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Матурко — Подготовка за Државна матура</title>
@@ -3410,6 +3501,8 @@
 
     ${optionsOrTextHtml}
 
+    ${renderAiExplainBlock(q, userAns, res, toggleDerivationFn === 'toggleSimDerivation' ? 'sim' : 'test')}
+
     ${hasSolution ? `
             <div class="pt-3 border-t border-rule/70">
               <button
@@ -5051,6 +5144,9 @@
 
       render();
     }
+
+
+
 
     function deleteSavedSimulation(simId) {
       const profile = getActiveProfile();
