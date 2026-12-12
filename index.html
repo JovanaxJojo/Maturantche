@@ -77,13 +77,13 @@
       <p class="text-[11px] text-inkSoft">${aiEssayT('note')}</p>`;
       } else {
         body = `${e.error ? `<p class="text-xs text-rose-700 mb-2">${aiEssayT('err')}</p>` : ''}
-      <button onclick="aiGradeEssay('${src}')" class="px-4 py-2 rounded-lg bg-sage text-white text-sm font-medium hover:bg-sageDark transition-colors">
+      <button onclick="aiGradeEssay('${src}')" class="px-5 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:bg-sageDark transition-colors">
         ${e.error ? aiEssayT('retry') : aiEssayT('btn')}
       </button>`;
       }
 
       return `
-    <div class="mt-4 p-5 rounded-xl bg-creamSoft border border-rule space-y-4">
+    <div class="mt-5 p-5 sm:p-6 rounded-2xl bg-creamSoft border border-rule space-y-4 shadow-card">
       <h4 class="font-semibold text-sm text-ink border-b border-rule pb-2">${aiEssayT('title')}</h4>
       ${body}
     </div>`;
@@ -161,7 +161,7 @@
       if (state.aiLoading[key]) {
         body = `<p class="text-sm text-inkSoft animate-pulse">${aiT('loading')}</p>`;
       } else if (text) {
-        body = `<p class="text-xs uppercase tracking-wider text-sageMuted font-semibold mb-1.5">${aiT('title')}</p>
+        body = `<p class="text-[11px] uppercase tracking-[0.12em] text-sageMuted font-semibold mb-1.5">${aiT('title')}</p>
             <div class="text-sm text-ink leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</div>`;
       } else {
         body = `${state.aiErrors[key] ? `<p class="text-xs text-rose-700 mb-2">${aiT('err')}</p>` : ''}
@@ -217,102 +217,170 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&family=Lora:ital,wght@0,600;0,700;1,400&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..900;1,7..72,400..700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            cream: '#EEF2EC',
-            creamSoft: '#FFFFFF',
-            sage: '#14684A',
-            sageDark: '#0C4A34',
-            sageMuted: '#2F7D5D',
-            sageMist: '#D6EEDF',
-            ink: '#0E1B16',
-            inkSoft: '#44534C',
-            rule: '#C9D4CC',
-            night: '#0B2A20',
-            sun: '#FFC83D'
+            cream: '#FAE8D6',
+            creamSoft: '#FDF1E5',
+            sage: '#1B1714',
+            sageDark: '#000000',
+            sageMuted: '#4D6848',
+            sageMist: '#F2DAC3',
+            ink: '#1B1714',
+            inkSoft: '#5E5046',
+            rule: '#2A2420',
+            night: '#1B1714',
+            sun: '#86A37F',
+            forest: '#2E5E3E',
+            forestDark: '#224830',
+            leaf: '#CFE0C3'
           },
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            serif: ['Lora', 'Merriweather', 'Georgia', 'serif'],
-            display: ['Manrope', 'system-ui', 'sans-serif']
+            sans: ['Literata', 'Georgia', 'serif'],
+            serif: ['Literata', 'Georgia', 'serif'],
+            display: ['Literata', 'Georgia', 'serif']
+          },
+          boxShadow: {
+            card: '0 0 0 0 transparent',
+            lift: '0 0 0 0 transparent',
+            modal: '0 28px 60px -24px rgba(27,23,20,.45)'
           }
         }
       }
     }
   </script>
   <style>
-    html {
-      scroll-behavior: smooth;
-      background-color: #EEF2EC;
-      color: #0E1B16;
-    }
+    html, body { overflow-x: clip; }
+    html { scroll-behavior: smooth; background-color: #FAE8D6; color: #1B1714; }
     body {
-      background-color: #EEF2EC;
-      color: #0E1B16;
-      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #FAE8D6;
+      color: #1B1714;
+      font-family: 'Literata', Georgia, serif;
+      font-optical-sizing: auto;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      caret-color: #1B1714;
     }
-    .font-display-cafe {
-      font-family: 'Manrope', system-ui, sans-serif;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-    }
-    .font-editorial {
-      font-family: 'Lora', Georgia, serif;
-    }
-    /* Subtle notebook lined textarea */
+    .font-display-cafe { font-family: 'Literata', Georgia, serif; font-weight: 700; font-optical-sizing: auto; letter-spacing: -0.015em; }
+    .font-editorial { font-family: 'Literata', Georgia, serif; font-optical-sizing: auto; letter-spacing: -0.01em; }
+    /* The chunky "I Miss My Cafe" title voice */
+    .display-xl { font-family: 'Literata', Georgia, serif; font-weight: 900; font-variation-settings: 'opsz' 72; letter-spacing: -0.03em; line-height: .98; }
+    h1, h2, h3 { text-wrap: balance; }
+    p { text-wrap: pretty; }
+    /* Tab labels: sentence case, like the cafe's mixer labels */
+    .sentence { text-transform: lowercase; }
+    .sentence::first-letter { text-transform: uppercase; }
     .lined-paper {
-      background-color: #FFFFFF;
-      background-image: linear-gradient(to bottom, transparent 31px, rgba(20, 104, 74, 0.16) 32px);
-      background-size: 100% 32px;
-      line-height: 32px;
-      padding-top: 8px;
-      tab-size: 4;
-      -moz-tab-size: 4;
+      background-color: #FDF1E5;
+      background-image: linear-gradient(to bottom, transparent 31px, rgba(27,23,20,.16) 32px);
+      background-size: 100% 32px; line-height: 32px; padding-top: 8px; tab-size: 4; -moz-tab-size: 4;
     }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #EEF2EC;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #C9D4CC;
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #2F7D5D;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    .mark { background: linear-gradient(transparent 62%, #FFC83D 62%, #FFC83D 92%, transparent 92%); }
-    .on-night .mark { background: none; color: #FFC83D; }
-    :focus-visible { outline: 3px solid #FFC83D; outline-offset: 2px; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1B1714; border-radius: 999px; border: 3px solid #FAE8D6; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::selection { background: #1B1714; color: #FAE8D6; }
+    .mark { background: linear-gradient(transparent 60%, rgba(134,163,127,.5) 60%, rgba(134,163,127,.5) 92%, transparent 92%); }
+    .on-night .mark { background: none; color: #86A37F; }
+    :focus-visible { outline: 2px solid #1B1714; outline-offset: 3px; border-radius: 4px; }
+    .on-night :focus-visible, .bg-night :focus-visible, .bg-sage :focus-visible, .bg-ink :focus-visible { outline-color: #FAE8D6; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
 
-    /* Лебдечка композиција на landing страната */
-    @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
-    .float { animation: float 7s ease-in-out infinite; }
-    .hero-night { position: relative; overflow: hidden; }
-    .hero-night > * { position: relative; }
-    .hero-night::before { content: ''; position: absolute; width: 1100px; height: 1100px; right: -520px; top: -640px; border-radius: 50%; border: 70px solid rgba(255,200,61,.16); }
-    .lift { transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms ease; }
-    @media (hover: hover) and (pointer: fine) {
-      .lift:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(14,27,22,.10); }
+    /* ---------- Ink-line components ---------- */
+    button, [role="button"], a, summary, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+    button, [role="button"], a { transition-property: color, background-color, border-color, transform, opacity; transition-duration: .18s; transition-timing-function: cubic-bezier(.22,1,.36,1); }
+    button:not(:disabled):active, [role="button"]:active { transform: translateY(1px); }
+    button:disabled { cursor: not-allowed; }
+    input[type="text"], input[type="email"], input[type="password"], select, textarea { transition: background-color .18s, box-shadow .18s; }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+      border-color: #1B1714 !important; box-shadow: 0 0 0 3px rgba(27,23,20,.12); background-color: #FFF8F0; outline: none;
     }
-    @media (max-width: 767px) { .hero-night::before { display: none; } }
-    @media (prefers-reduced-motion: reduce) { .float { animation: none; } .lift:hover { transform: none; } }
+    input::placeholder, textarea::placeholder { color: #8C7B6E; opacity: 1; font-style: italic; }
+    select {
+      appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231B1714' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px !important;
+    }
+    input[type="checkbox"], input[type="radio"] { accent-color: #1B1714; cursor: pointer; }
+    .tnum, .font-mono { font-variant-numeric: tabular-nums; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    dialog { box-shadow: 0 28px 60px -24px rgba(27,23,20,.45); }
+    dialog::backdrop { background: rgba(27,23,20,.35); }
+    #modal-root > div { background-color: rgba(27,23,20,.35) !important; }
+    .prose-cafe { font-size: 16.5px; line-height: 1.75; }
+    .prose-cafe p + p, .prose-cafe p + ul, .prose-cafe ul + p { margin-top: .75rem; }
+    .prose-cafe li::marker { color: #1B1714; }
+    .prose-cafe strong { color: #1B1714; font-weight: 650; }
+
+    /* ---------- Cafe mixer (subject sliders) ---------- */
+    .mix-track { position: relative; flex: 1; height: 1.5px; background: #1B1714; border-radius: 2px; }
+    .mix-knob { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 999px; background: #1B1714; transform: translate(-50%, -50%); transition: transform .3s cubic-bezier(.22,1,.36,1); }
+    .mix-row:hover .mix-knob, .mix-row:focus-visible .mix-knob { transform: translate(-50%, -50%) scale(1.35); }
+    .mix-row:hover .mix-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+
+    /* ---------- Motion ---------- */
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .rise { animation: rise .9s cubic-bezier(.16,1,.3,1) both; animation-delay: var(--d, 0s); }
+    @keyframes ink-draw { to { stroke-dashoffset: 0; } }
+    @keyframes ink-fade { to { opacity: 1; } }
+    @keyframes ink-fill { to { fill-opacity: 1; } }
+    .cafe-art.draw .g [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; animation: ink-draw 1.8s cubic-bezier(.65,0,.35,1) var(--d, 0s) forwards, ink-fill .7s ease-out calc(var(--d, 0s) + 1.1s) forwards; }
+    .cafe-art.draw .g .fillin { opacity: 0; animation: ink-fade .7s ease-out calc(var(--d, 0s) + 1.2s) forwards; }
+    @keyframes steam { 0% { opacity: 0; transform: translateY(10px) scaleY(.8); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-18px) scaleY(1.15); } }
+    .steam { transform-box: fill-box; transform-origin: 50% 100%; animation: steam 3.6s ease-in-out infinite; opacity: 0; }
+    .steam.s2 { animation-delay: 1.2s; } .steam.s3 { animation-delay: 2.4s; }
+    @keyframes note-bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+    .note-bob { transform-box: fill-box; transform-origin: center; animation: note-bob 2.4s ease-in-out infinite; }
+    @keyframes note-fly { 0% { opacity: 0; transform: translate(0,0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(26px,-70px) rotate(18deg); } }
+    .note-fly { transform-box: fill-box; transform-origin: center; animation: note-fly 4.5s ease-out infinite; opacity: 0; }
+    .note-fly.n2 { animation-delay: 1.5s; animation-duration: 5s; } .note-fly.n3 { animation-delay: 3s; }
+    @keyframes screen-glow { 0%,100% { opacity: .0; } 50% { opacity: .55; } }
+    .screen-glow { animation: screen-glow 4s ease-in-out infinite; }
+    @keyframes sway { 0%,100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+    .sway { transform-box: view-box; animation: sway 7s ease-in-out infinite; }
+    .lift { transition: transform .3s cubic-bezier(.16,1,.3,1), background-color .2s; }
+    @media (hover: hover) and (pointer: fine) { .lift:hover { transform: translateY(-2px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .rise, .steam, .note-bob, .note-fly, .screen-glow, .sway { animation: none !important; }
+      .steam, .note-fly { opacity: 0 !important; }
+      .cafe-art.draw .g [pathLength] { animation: none !important; stroke-dasharray: none; fill-opacity: 1; }
+      .cafe-art.draw .g .fillin { animation: none !important; opacity: 1; }
+      .lift:hover { transform: none; } button:active { transform: none !important; }
+    }
+
+    /* ---------- Study illustration motion ---------- */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin-m { transform-box: view-box; animation: spin 40s linear infinite; }
+    .spin-h { transform-box: view-box; animation: spin 480s linear infinite; }
+    @keyframes tick { 0% { stroke-dashoffset: 1; opacity: 1; } 10% { stroke-dashoffset: 0; } 82% { stroke-dashoffset: 0; opacity: 1; } 92%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    .tick { stroke-dasharray: 1; stroke-dashoffset: 1; animation: tick 6s ease-out infinite; }
+    .tick.t2 { animation-delay: .9s; } .tick.t3 { animation-delay: 1.8s; }
+    @keyframes bar { 0% { transform: scaleX(0); opacity: 1; } 45%, 82% { transform: scaleX(1); opacity: 1; } 92%, 100% { transform: scaleX(1); opacity: 0; } }
+    .quiz-fill { transform-box: fill-box; transform-origin: left center; animation: bar 6s cubic-bezier(.22,1,.36,1) infinite; }
+    @keyframes write { 0% { stroke-dashoffset: 1; opacity: 1; } 25% { stroke-dashoffset: 0; } 85% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    .write { stroke-dasharray: 1; stroke-dashoffset: 1; animation: write 5.4s ease-in-out infinite; }
+    .write.w2 { animation-delay: 1.3s; } .write.w3 { animation-delay: 2.6s; }
+    @keyframes pencil { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-14px, -2px) rotate(-3deg); } 50% { transform: translate(-4px, 5px) rotate(2deg); } 75% { transform: translate(-18px, 7px) rotate(-2deg); } }
+    .pencil { transform-box: fill-box; transform-origin: 100% 100%; animation: pencil 5.4s ease-in-out infinite; }
+    @keyframes glow { 0%, 100% { opacity: .35; } 50% { opacity: .6; } }
+    .glow { animation: glow 4s ease-in-out infinite; }
+    @keyframes tassel { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    .tassel { transform-box: view-box; animation: tassel 3.2s ease-in-out infinite; }
+    @keyframes sym { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 15% { opacity: .9; } 100% { opacity: 0; transform: translate(14px, -64px) rotate(14deg); } }
+    .sym { transform-box: fill-box; transform-origin: center; animation: sym 5s ease-out infinite; opacity: 0; }
+    .sym.y2 { animation-delay: 1.6s; animation-duration: 5.6s; } .sym.y3 { animation-delay: 3.2s; } .sym.y4 { animation-delay: 4.1s; animation-duration: 6s; }
+    @keyframes chalk { 0% { stroke-dashoffset: 1; } 30%, 80% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    .chalk-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chalk 6s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .spin-m, .spin-h, .quiz-fill, .pencil, .glow, .tassel { animation: none !important; }
+      .tick, .write, .chalk-line { animation: none !important; stroke-dashoffset: 0; opacity: 1; }
+      .sym { animation: none !important; opacity: 0 !important; }
+    }
 
     /* Print Stylesheet */
     #print-area {
@@ -2632,8 +2700,9 @@
     const root = document.getElementById('toast-root');
     if (!root) return;
     const el = document.createElement('div');
-    el.className = 'pointer-events-auto px-4 py-2 rounded-lg bg-sage text-white text-xs font-medium border border-sageDark';
-    el.textContent = message;
+    el.className = 'pointer-events-auto inline-flex items-center gap-2.5 pl-3 pr-4 py-2.5 rounded-xl bg-night text-white text-[13px] font-medium shadow-modal ring-1 ring-white/10';
+    el.innerHTML = '<span aria-hidden="true" class="w-2 h-2 rounded-full bg-sun shrink-0"></span>';
+    el.appendChild(document.createTextNode(message));
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hidden = reduce ? 'none' : 'translateY(10px)';
     el.style.cssText = 'opacity:0;transform:' + hidden + ';transition:opacity 220ms cubic-bezier(0.23,1,0.32,1),transform 220ms cubic-bezier(0.23,1,0.32,1)';
@@ -2816,79 +2885,126 @@
   /*************************************************************************
    * 5. COZY "I MISS MY CAFE" FINE-LINE STUDY DESK SVG ILLUSTRATION
    *************************************************************************/
-  function renderCafeStudySvg() {
-    return `
-        <svg viewBox="0 0 430 330" class="w-full max-w-[390px] mx-auto h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <!-- Cozy Cafe / Study Shelf Background (Fine Charcoal Ink Lines) -->
-    <path d="M18 135 L235 135" stroke="#0E1B16" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M18 141 L225 141" stroke="#0E1B16" stroke-width="0.9" stroke-linecap="round"/>
-            <!-- Decorative geometric line texture under counter like reference -->
-    <path d="M24 148 L24 220 M42 141 L42 195 L68 195 M86 141 L86 210 M112 155 L112 225 M138 141 L138 182 L162 182" stroke="#0E1B16" stroke-width="0.85" stroke-linecap="round" opacity="0.65"/>
-    <circle cx="33" cy="172" r="1.4" fill="#0E1B16" opacity="0.7"/>
-    <circle cx="74" cy="164" r="1.4" fill="#0E1B16" opacity="0.7"/>
-    <circle cx="101" cy="188" r="1.4" fill="#0E1B16" opacity="0.7"/>
-    <circle cx="55" cy="212" r="1.4" fill="#0E1B16" opacity="0.7"/>
+  function renderCafeStudySvg(opts = {}) {
+    // Ink-drawn once per page load; later renders (every state change) show it finished
+    const animate = !window.__cafeDrawn;
+    window.__cafeDrawn = true;
+    const I = '#1B1714', P = '#FAE8D6', W = '#FFFBF5', F = '#2E5E3E', FD = '#224830', LF = '#86A37F', LL = '#CFE0C3', AM = '#F3D49C', CH = '#FAE8D6';
+    const s = (w = 1.5) => `stroke="${I}" stroke-width="${(w * 1.28).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"`;
+    const ticks = Array.from({ length: 12 }, (_, i) => {
+      const a = i * Math.PI / 6, r1 = i % 3 ? 28 : 25, r2 = 31;
+      return `M${(190 + r1 * Math.sin(a)).toFixed(1)} ${(88 - r1 * Math.cos(a)).toFixed(1)} L${(190 + r2 * Math.sin(a)).toFixed(1)} ${(88 - r2 * Math.cos(a)).toFixed(1)}`;
+    }).join(' ');
+    let svg = `
+    <svg viewBox="0 0 640 480" class="cafe-art ${animate ? 'draw' : ''} w-full h-auto ${opts.cls || ''}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- lamp light (wash) -->
+    <path class="glow" d="M552 226 L486 318 L606 318 L576 232 Z" fill="${AM}" fill-opacity=".7"/>
 
-            <!-- Espresso / Study Shelf Items on Left Counter -->
-    <rect x="30" y="76" width="92" height="54" rx="5" stroke="#0E1B16" stroke-width="1.3" fill="#FFFFFF"/>
-    <path d="M26 76 L126 76 L122 69 L30 69 Z" stroke="#0E1B16" stroke-width="1.2" fill="#EEF2EC"/>
-            <!-- Stacked cups on top -->
-    <path d="M40 69 L42 57 L54 57 L56 69" stroke="#0E1B16" stroke-width="1.1" fill="#FFFFFF"/>
-    <path d="M62 69 L64 57 L76 57 L78 69" stroke="#0E1B16" stroke-width="1.1" fill="#FFFFFF"/>
-    <path d="M84 69 L86 57 L98 57 L100 69" stroke="#0E1B16" stroke-width="1.1" fill="#FFFFFF"/>
-    <path d="M44 92 L108 92 M44 102 L96 102" stroke="#2F7D5D" stroke-width="1.1" stroke-linecap="round"/>
+    <g class="g" style="--d:0s">
+    <rect x="300" y="38" width="262" height="144" rx="4" fill="${F}" ${s(2)}/>
+    <rect x="308" y="46" width="246" height="128" rx="2" stroke="${LF}" stroke-width="1.2"/>
+    <rect x="294" y="182" width="274" height="7" rx="2" fill="${P}" ${s(1.4)}/>
+    <path d="M520 178 h18" stroke="${CH}" stroke-width="3" stroke-linecap="round"/>
+    <text class="fillin" x="322" y="84" font-size="19" font-style="italic" font-family="Literata, Georgia, serif" fill="${CH}">x² + 5x + 6 = 0</text>
+    <text class="fillin" x="322" y="118" font-size="16" font-style="italic" font-family="Literata, Georgia, serif" fill="${CH}">D = b² − 4ac</text>
+    <text class="fillin" x="322" y="152" font-size="14" font-family="Literata, Georgia, serif" fill="${CH}" opacity=".85">x₁ = −2,  x₂ = −3</text>
+    <circle cx="510" cy="96" r="22" stroke="${CH}" stroke-width="2"/>
+    <text class="fillin" x="497" y="103" font-size="19" font-weight="800" font-family="Literata, Georgia, serif" fill="${CH}">A+</text>
+    </g>
+    <path class="chalk-line" pathLength="1" d="M322 92 C370 96 420 90 470 94" stroke="${CH}" stroke-width="2.2" stroke-linecap="round"/>
 
-            <!-- Small Sage Potted Plant on Counter -->
-    <path d="M156 135 L160 116 L180 116 L184 135 Z" stroke="#0E1B16" stroke-width="1.2" fill="#FFFFFF"/>
-    <path d="M170 116 C167 104, 155 101, 148 106 C155 111, 164 113, 170 116 Z" fill="#14684A" stroke="#0E1B16" stroke-width="1"/>
-    <path d="M170 116 C173 102, 185 98, 193 103 C186 109, 177 112, 170 116 Z" fill="#2F7D5D" stroke="#0E1B16" stroke-width="1"/>
-    <path d="M170 116 C168 100, 172 91, 176 86 C178 94, 175 106, 170 116 Z" fill="#14684A" stroke="#0E1B16" stroke-width="1"/>
+    <g class="g" style="--d:.2s">
+    <circle cx="190" cy="88" r="34" fill="${W}" ${s(1.8)}/>
+    <path d="${ticks}" ${s(1.1)}/>
+    </g>
+    <g class="spin-h" style="transform-origin:190px 88px"><path d="M190 88 L190 70" stroke="${I}" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="spin-m" style="transform-origin:190px 88px"><path d="M190 88 L210 76" stroke="${I}" stroke-width="2.2" stroke-linecap="round"/></g>
+    <circle cx="190" cy="88" r="3" fill="${I}"/>
 
-            <!-- Wooden Spindle Chair (Right-Center, inspired by reference) -->
-            <!-- Chair Backrest -->
-    <path d="M236 128 C264 123, 294 124, 318 130 L314 146 C291 141, 263 140, 238 144 Z" stroke="#0E1B16" stroke-width="1.35" fill="#FFFFFF" stroke-linejoin="round"/>
-            <!-- Chair Spindles -->
-    <path d="M245 144 L240 218 M257 143 L253 218 M270 143 L267 218 M283 143 L281 218 M296 144 L295 218 M308 145 L307 218" stroke="#0E1B16" stroke-width="1.15" stroke-linecap="round"/>
-            <!-- Chair Seat -->
-    <path d="M206 222 C238 214, 282 214, 312 222 L306 234 C276 242, 234 242, 202 232 Z" stroke="#0E1B16" stroke-width="1.35" fill="#FFFFFF" stroke-linejoin="round"/>
-            <!-- Chair Legs -->
-    <path d="M214 235 L210 304 M246 240 L244 316 M298 235 L308 302" stroke="#0E1B16" stroke-width="1.4" stroke-linecap="round"/>
+    <g class="g" style="--d:.3s">
+    <rect x="40" y="166" width="196" height="8" rx="2" fill="${P}" ${s(1.4)}/>
+    <path d="M60 174 v14 l12 -14 M216 174 v14 l-12 -14" ${s(1.2)}/>
+    <rect x="52" y="116" width="15" height="50" rx="1.5" fill="${F}" ${s(1.3)}/>
+    <rect x="69" y="110" width="13" height="56" rx="1.5" fill="${LL}" ${s(1.3)}/>
+    <rect x="84" y="120" width="17" height="46" rx="1.5" fill="${W}" ${s(1.3)}/>
+    <rect x="103" y="114" width="12" height="52" rx="1.5" fill="${LF}" ${s(1.3)}/>
+    <path d="M118 166 L133 120 L145 124 L130 168 Z" fill="${W}" ${s(1.3)}/>
+    <path d="M55 126 h9 M87 130 h11 M87 136 h11" ${s(1)}/>
+    <path d="M184 166 L180 144 H214 L210 166 Z" fill="${W}" ${s(1.3)}/>
+    <path d="M197 144 C193 130 183 124 173 126 C179 136 187 142 197 144 Z" fill="${F}" ${s(1.1)}/>
+    <path d="M197 144 C201 128 213 122 223 126 C217 136 207 142 197 144 Z" fill="${LF}" ${s(1.1)}/>
+    <path d="M197 144 C196 128 201 116 207 110 C209 124 205 136 197 144 Z" fill="${F}" ${s(1.1)}/>
+    </g>
 
-            <!-- Angled Cafe Study Table (Foreground Center-Left) -->
-            <!-- Table Top -->
-    <path d="M62 214 L188 188 L286 218 L156 254 Z" stroke="#0E1B16" stroke-width="1.45" fill="#FFFFFF" stroke-linejoin="round"/>
-            <!-- Table Edge Thickness -->
-    <path d="M62 214 L62 221 L156 262 L286 225 L286 218" stroke="#0E1B16" stroke-width="1.35" fill="#EEF2EC" stroke-linejoin="round"/>
-    <path d="M156 254 L156 262" stroke="#0E1B16" stroke-width="1.35"/>
+    <g class="g" style="--d:.5s">
+    <rect x="46" y="318" width="566" height="13" rx="2" fill="${P}" ${s(1.7)}/>
+    <rect x="70" y="331" width="124" height="138" fill="${P}" ${s(1.5)}/>
+    <path d="M70 377 H194 M70 423 H194" ${s(1.3)}/>
+    <path d="M120 354 h24 M120 400 h24 M120 446 h24" ${s(2.2)}/>
+    <rect x="566" y="331" width="16" height="138" fill="${P}" ${s(1.5)}/>
+    <path d="M20 470 H630" ${s(1.3)}/>
+    </g>
 
-            <!-- Table Pedestal Leg -->
-    <path d="M163 260 L161 304 L142 322 L154 324 L170 312 L186 324 L196 321 L177 304 L175 258" stroke="#0E1B16" stroke-width="1.35" fill="#FFFFFF" stroke-linejoin="round"/>
+    <g class="g" style="--d:.7s">
+    <rect x="270" y="196" width="152" height="108" rx="6" fill="${W}" ${s(1.7)}/>
+    <rect x="279" y="205" width="134" height="90" rx="3" fill="${W}" ${s(1)}/>
+    <rect x="279" y="205" width="134" height="14" rx="3" fill="${F}" ${s(1)}/>
+    <circle cx="288" cy="212" r="2" fill="${CH}"/><circle cx="296" cy="212" r="2" fill="${CH}"/>
+    <rect x="290" y="228" width="11" height="11" rx="2" fill="${W}" ${s(1.1)}/>
+    <rect x="290" y="247" width="11" height="11" rx="2" fill="${W}" ${s(1.1)}/>
+    <rect x="290" y="266" width="11" height="11" rx="2" fill="${W}" ${s(1.1)}/>
+    <path d="M310 233.5 h60 M310 252.5 h78 M310 271.5 h50" ${s(1.2)}/>
+    <rect x="290" y="284" width="112" height="5" rx="2.5" fill="${LL}" ${s(.8)}/>
+    <path d="M252 304 H440 L454 318 H238 Z" fill="${P}" ${s(1.6)}/>
+    <path d="M330 311 h32" ${s(1.3)}/>
+    </g>
+    <path class="tick" pathLength="1" d="M292 233 l3 3.2 l6 -6.6" stroke="${F}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="tick t2" pathLength="1" d="M292 252 l3 3.2 l6 -6.6" stroke="${F}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="tick t3" pathLength="1" d="M292 271 l3 3.2 l6 -6.6" stroke="${F}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect class="quiz-fill" x="290" y="284" width="112" height="5" rx="2.5" fill="${F}"/>
 
-            <!-- Open Laptop on Table with Music / Study Note Icon -->
-            <!-- Laptop Screen -->
-    <path d="M114 152 L176 142 L182 194 L120 206 Z" stroke="#0E1B16" stroke-width="1.35" fill="#FFFFFF" stroke-linejoin="round"/>
-    <path d="M120 157 L171 149 L176 190 L125 200 Z" stroke="#0E1B16" stroke-width="0.95" fill="#EEF2EC"/>
-            <!-- Cute Eighth-Note / Study Icon inside Laptop Screen -->
-    <circle cx="143" cy="181" r="3.2" fill="#14684A"/>
-    <circle cx="155" cy="178" r="3.2" fill="#14684A"/>
-    <path d="M146 181 L146 166 L158 163 L158 178" stroke="#14684A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Laptop Keyboard Base -->
-    <path d="M120 206 L182 194 L208 205 L146 218 Z" stroke="#0E1B16" stroke-width="1.35" fill="#D6EEDF" stroke-linejoin="round"/>
+    <g class="g" style="--d:.9s">
+    <rect x="96" y="300" width="96" height="18" rx="2" fill="${F}" ${s(1.4)}/>
+    <rect x="104" y="284" width="84" height="16" rx="2" fill="${LL}" ${s(1.4)}/>
+    <rect x="100" y="270" width="88" height="14" rx="2" fill="${W}" ${s(1.4)}/>
+    <path d="M110 292 h56 M108 277 h60" ${s(1)}/>
+    <text class="fillin" x="112" y="313" font-size="9" font-weight="700" letter-spacing="1.4" fill="${CH}" font-family="Literata, Georgia, serif">МАТУРА</text>
+    <path d="M144 236 L184 252 L144 268 L104 252 Z" fill="${I}" ${s(1.3)}/>
+    <path d="M122 259 v10 c0 6 44 6 44 0 v-10" fill="${I}" ${s(1.3)}/>
+    <circle cx="144" cy="252" r="2.4" fill="${AM}"/>
+    </g>
+    <g class="tassel" style="transform-origin:144px 252px"><path d="M144 252 L176 262 V280" stroke="${AM}" stroke-width="2" stroke-linecap="round"/><path d="M173 280 h6 l-1 8 h-4 Z" fill="${AM}"/></g>
 
-            <!-- Closed Sketched Notebook on Front Left of Table -->
-    <path d="M102 225 L154 213 L186 226 L134 240 Z" stroke="#0E1B16" stroke-width="1.3" fill="#FFFFFF" stroke-linejoin="round"/>
-    <path d="M102 225 L102 230 L134 245 L186 231 L186 226" stroke="#0E1B16" stroke-width="1.2" fill="#D6EEDF" stroke-linejoin="round"/>
+    <g class="g" style="--d:1s">
+    <ellipse cx="224" cy="316" rx="18" ry="4" fill="${W}" ${s(1.2)}/>
+    <path d="M210 290 h28 l-3 24 q-11 4 -22 0 Z" fill="${W}" ${s(1.4)}/>
+    <path d="M238 296 q10 0 8 9 q-2 6 -10 6" ${s(1.4)}/>
+    <ellipse cx="224" cy="290" rx="14" ry="3.2" fill="#5A3B28" ${s(1.1)}/>
+    </g>
+    <path class="steam" d="M219 281 c-5 -7 5 -12 0 -20" ${s(1.3)}/>
+    <path class="steam s2" d="M229 279 c-5 -7 5 -12 0 -20" ${s(1.3)}/>
 
-            <!-- Cozy Coffee Mug on Coaster -->
-    <ellipse cx="204" cy="215" rx="14" ry="6" stroke="#0E1B16" stroke-width="1.1" fill="#FFFFFF"/>
-    <path d="M194 196 L214 196 L211 213 C207 215, 201 215, 197 213 Z" stroke="#0E1B16" stroke-width="1.3" fill="#FFFFFF" stroke-linejoin="round"/>
-    <ellipse cx="204" cy="196" rx="10" ry="3.2" stroke="#0E1B16" stroke-width="1.1" fill="#2F7D5D"/>
-    <path d="M213 200 C219 200, 219 209, 212 209" stroke="#0E1B16" stroke-width="1.2" stroke-linecap="round"/>
-            <!-- Gentle Steam -->
-    <path d="M201 189 C199 184, 203 180, 201 175" stroke="#2F7D5D" stroke-width="1.1" stroke-linecap="round"/>
-    <path d="M208 188 C206 183, 210 179, 208 174" stroke="#2F7D5D" stroke-width="1.1" stroke-linecap="round"/>
-    </svg>
-    `;
+    <g class="g" style="--d:1.1s">
+    <path d="M452 318 L464 292 L566 292 L578 318 Z" fill="${W}" ${s(1.5)}/>
+    <path d="M515 292 V318" ${s(1.2)}/>
+    <path d="M472 301 h34 M470 308 h36" ${s(1)} opacity=".55"/>
+    <path d="M598 318 L604 274 M604 274 L580 238 M580 238 L564 224" ${s(1.8)}/>
+    <path d="M546 208 L578 218 L566 238 Z" fill="${F}" ${s(1.4)}/>
+    <ellipse cx="598" cy="318" rx="13" ry="3.5" fill="${P}" ${s(1.4)}/>
+    <circle cx="580" cy="238" r="3" fill="${P}" ${s(1.1)}/><circle cx="604" cy="274" r="3" fill="${P}" ${s(1.1)}/>
+    </g>
+    <path class="write" pathLength="1" d="M524 300 c6 -3 10 3 16 0 s10 3 16 0" stroke="${F}" stroke-width="1.6" stroke-linecap="round"/>
+    <path class="write w2" pathLength="1" d="M524 306 c6 -3 10 3 16 0 s8 3 12 0" stroke="${F}" stroke-width="1.6" stroke-linecap="round"/>
+    <path class="write w3" pathLength="1" d="M524 312 c5 -3 9 3 14 0" stroke="${F}" stroke-width="1.6" stroke-linecap="round"/>
+    <g class="pencil"><path d="M556 304 L578 280 L584 286 L562 310 Z" fill="${AM}" ${s(1.2)}/><path d="M556 304 L552 314 L562 310 Z" fill="${W}" ${s(1.2)}/></g>
+
+    <text class="sym" x="330" y="190" font-size="18" font-style="italic" font-family="Literata, Georgia, serif" fill="${F}">π</text>
+    <text class="sym y2" x="388" y="190" font-size="16" font-family="Literata, Georgia, serif" fill="${I}">√</text>
+    <text class="sym y3" x="500" y="282" font-size="15" font-style="italic" font-family="Literata, Georgia, serif" fill="${F}">a²</text>
+    <text class="sym y4" x="356" y="192" font-size="15" font-family="Literata, Georgia, serif" fill="${LF}">∑</text>
+    </svg>`;
+    svg = svg.replace(/<(path|rect|circle|ellipse)(?![^>]*(?:pathLength|class="(?:steam|glow|quiz-fill)))/g, '<$1 pathLength="1"');
+    return svg;
   }
 
     /*************************************************************************
@@ -2909,7 +3025,7 @@
 
       shell.innerHTML = `
     ${focusMode ? '' : renderTopNavbar()}
-    <main class="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 pb-16">
+    <main class="flex-1 w-full max-w-[1320px] mx-auto px-5 sm:px-8 pb-20">
     ${state.view === 'home' ? renderHomeView() : renderSubjectWorkspace()}
     </main>
     `;
@@ -2917,50 +3033,53 @@
       renderModalLayer();
     }
 
-    function renderTopNavbar() {
-      const profile = getActiveProfile();
-      const langs = [
-        { code: 'mk', label: 'MK' },
-        { code: 'sq', label: 'SQ' },
-        { code: 'tr', label: 'TR' },
-        { code: 'en', label: 'EN' }
-      ];
+    function brandMark(size = 26) {
+      return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12.5 16 5.5l14 7-14 7-14-7Z" fill="currentColor"/><path d="M8 16v6c0 2.2 3.6 4.2 8 4.2s8-2 8-4.2v-6"/><path d="M28 13.5V21"/><circle cx="28" cy="22.6" r="1.6" fill="#86A37F" stroke="#86A37F"/></svg>`;
+    }
 
-      let accountLabel = t('guestBadge');
-      if (state.activeMode === 'demo' && profile) accountLabel = profile.name;
-      else if (state.activeMode === 'personal' && profile && profile.name) accountLabel = profile.name;
+  function renderTopNavbar() {
+    const profile = getActiveProfile();
+    const langs = [
+      { code: 'mk', label: 'MK' },
+      { code: 'sq', label: 'SQ' },
+      { code: 'tr', label: 'TR' },
+      { code: 'en', label: 'EN' }
+    ];
 
-      return `
-    <header class="w-full bg-night text-white">
-    <div class="max-w-4xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
-    <button onclick="goLanding()" class="font-display-cafe text-xl hover:text-sun transition-colors">
-    ${t('appName')}
+    let accountLabel = t('guestBadge');
+    if (state.activeMode === 'demo' && profile) accountLabel = profile.name;
+    else if (state.activeMode === 'personal' && profile && profile.name) accountLabel = profile.name;
+    const isGuest = state.activeMode === 'guest';
+
+    return `
+    <header class="on-night sticky top-0 z-40 w-full bg-forest text-cream border-b-[1.5px] border-ink">
+    <div class="max-w-[1320px] mx-auto px-5 sm:px-8 py-3 min-h-16 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <button onclick="goLanding()" class="inline-flex items-center gap-2.5 text-cream hover:opacity-80">
+    ${brandMark(26)}<span class="display-xl text-2xl">${t('appName')}</span>
     </button>
 
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 sm:gap-3">
             <!-- Minimal Language Selector -->
-    <div class="inline-flex items-center gap-1 text-xs">
+    <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full border border-cream/35 text-[12px]">
     ${langs.map(l => `
                 <button
                   onclick="setUiLang('${l.code}')"
-                  class="px-2 py-1 rounded transition-colors ${
-              state.uiLang === l.code
-                      ? 'bg-sun text-night font-semibold'
-                      : 'text-white/70 hover:text-white'
-      }"
+                  class="px-2.5 py-1 rounded-full transition-colors ${
+      state.uiLang === l.code
+              ? 'bg-cream text-forest font-bold'
+              : 'text-cream/75 hover:text-cream font-semibold'
+    }"
                 >${l.label}</button>
               `).join('')}
     </div>
 
-    <span class="text-white/30">|</span>
-
             <!-- Minimal Account Trigger -->
     <button
     onclick="openModal('account')"
-    class="inline-flex items-center gap-2 text-xs sm:text-sm text-white hover:text-sun transition-colors font-medium"
+    class="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-cream/35 hover:bg-cream/10 text-[13px] font-semibold text-cream"
     >
-    <span class="w-2 h-2 rounded-full ${state.activeMode === 'guest' ? 'bg-white/40' : 'bg-sun'}"></span>
-    <span class="max-w-[130px] truncate">${escapeHtml(accountLabel)}</span>
+    <span aria-hidden="true" class="w-7 h-7 rounded-full grid place-items-center text-[12px] font-bold ${isGuest ? 'bg-cream/20 text-cream' : 'bg-leaf text-forest'}">${escapeHtml((accountLabel || '?').trim().charAt(0).toUpperCase())}</span>
+    <span class="max-w-[110px] sm:max-w-[160px] truncate">${escapeHtml(accountLabel)}</span>
     </button>
     </div>
     </div>
@@ -2979,30 +3098,38 @@
       if (authed && profile) {
         const totalTopics = TOPICS.length;
         const doneTopics = TOPICS.filter(tp => profile.completedTopics.includes(tp.id)).length;
+        const masteryPct = totalTopics > 0 ? Math.round((doneTopics / totalTopics) * 100) : 0;
         totalMasteryHtml = `
-    <p class="mt-4 text-sm text-sun font-semibold">
+    <div class="mt-6 max-w-sm rounded-xl border-[1.5px] border-ink bg-creamSoft px-4 py-3">
+    <p class="text-sm text-ink tnum">
     ${t('totalMasteryLine', { done: doneTopics, total: totalTopics })}
     </p>
+    <div aria-hidden="true" class="mt-2.5 h-2 rounded-full bg-leaf overflow-hidden"><div class="h-full rounded-full bg-forest" style="width:${masteryPct}%"></div></div>
+    </div>
     `;
       }
 
-      const group = (label, list) => `
-    <div>
-    <h2 class="font-display-cafe text-xl mb-4">${label}</h2>
-    <div class="stagger grid sm:grid-cols-2 gap-4">${list.map(sub => renderSubjectRow(sub)).join('')}</div>
+      const group = (label, list, cls, grid) => `
+    <div class="${cls}">
+    <h2 class="flex items-center gap-3 font-display-cafe text-xl sm:text-2xl text-ink mb-4"><span aria-hidden="true" class="w-2.5 h-2.5 rounded-full bg-forest"></span>${label}</h2>
+    <div class="stagger grid ${grid} gap-3 sm:gap-4">${list.map(sub => renderSubjectRow(sub)).join('')}</div>
     </div>`;
 
       return `
-    <section class="mt-6 on-night bg-night text-white rounded-2xl p-6 sm:p-10">
-    <h1 class="font-display-cafe text-3xl sm:text-4xl leading-tight">${t('heroTitle')}</h1>
-    <p class="mt-3 text-white/75 max-w-lg">${t('heroSubtitle')}</p>
+    <section class="pt-8 sm:pt-12 grid lg:grid-cols-[0.95fr_1.1fr] gap-8 lg:gap-12 items-center">
+    <div class="hero-seq relative z-10">
+    <p class="inline-flex items-center gap-2 text-[12px] font-semibold text-forest bg-leaf/70 border border-forest/30 rounded-full pl-2 pr-3.5 py-1">${brandMark(15)}${t('appTagline')}</p>
+    <h1 class="display-xl mt-5 text-[3.1rem] sm:text-6xl lg:text-[4.4rem] text-ink">${t('heroTitle')}</h1>
+    <p class="mt-5 text-lg text-ink/85 max-w-md leading-relaxed">${t('heroSubtitle')}</p>
     ${totalMasteryHtml}
-    <a href="#subjects-list" class="mt-6 inline-block px-6 py-3 rounded-lg bg-sun text-night text-sm font-bold hover:bg-white transition-colors">${t('heroCta')}</a>
+    <a href="#subjects-list" class="group mt-8 inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-forest text-cream text-sm font-semibold border-[1.5px] border-ink hover:bg-forestDark">${t('heroCta')}<span class="w-8 h-8 rounded-full bg-leaf text-forest grid place-items-center transition-transform duration-300 group-hover:translate-y-0.5"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span></a>
+    </div>
+    <div class="relative -mx-2 sm:mx-0">${renderCafeStudySvg()}</div>
     </section>
 
-    <section id="subjects-list" class="pt-10 space-y-10">
-    ${group(t('motherTongueGroup'), motherSubjects)}
-    ${group(t('electiveGroup'), electiveSubjects)}
+    <section id="subjects-list" class="mt-12 sm:mt-16 pt-10 border-t-[1.5px] border-ink grid lg:grid-cols-5 gap-10 lg:gap-8 scroll-mt-24">
+    ${group(t('motherTongueGroup'), motherSubjects, 'lg:col-span-3', 'sm:grid-cols-2 xl:grid-cols-3')}
+    ${group(t('electiveGroup'), electiveSubjects, 'lg:col-span-2', 'sm:grid-cols-2')}
     </section>
     `;
     }
@@ -3011,23 +3138,21 @@
       const subTopics = TOPICS.filter(tp => tp.subjectId === subject.id);
       const total = subTopics.length;
       const profile = getActiveProfile();
-      let bottom;
+      let bottom = '';
       if (isAuthenticated() && profile) {
         const done = subTopics.filter(tp => profile.completedTopics.includes(tp.id)).length;
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         bottom = `
-    <div class="flex justify-between text-xs text-inkSoft mb-2"><span>${t('completedTopicsText', { done, total })}</span><span class="font-bold text-sage">${pct}%</span></div>
-    <div class="h-2 bg-sageMist rounded-full overflow-hidden"><div class="bar-fill h-full bg-sage rounded-full" style="width:${pct}%"></div></div>`;
-      } else {
-        bottom = `
-    <p class="text-xs text-inkSoft">${t('guestLockMsg')}
-    <button onclick="event.stopPropagation(); openModal('account');" class="text-sage font-semibold underline">${t('signInBtn')}</button>
-    </p>`;
+    <div class="flex justify-between text-xs mb-2 tnum text-inkSoft group-hover:text-cream/80"><span>${t('completedTopicsText', { done, total })}</span><span class="font-bold text-forest group-hover:text-leaf">${pct}%</span></div>
+    <div class="h-1.5 rounded-full bg-leaf group-hover:bg-cream/25 overflow-hidden"><div class="bar-fill h-full rounded-full bg-forest group-hover:bg-leaf" style="width:${pct}%"></div></div>`;
       }
       return `
     <div onclick="openSubject('${subject.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter') openSubject('${subject.id}')"
-    class="lift cursor-pointer bg-creamSoft border border-rule border-t-4 border-t-sage hover:border-sage hover:border-t-sun rounded-xl p-5 flex flex-col justify-between gap-5">
-    <span class="font-display-cafe text-lg">${escapeHtml(getLocalizedField(subject.names))}</span>
+    class="group cursor-pointer bg-creamSoft hover:bg-forest border-[1.5px] border-ink rounded-xl p-5 min-h-[8.5rem] flex flex-col justify-between gap-6 transition-all duration-300 hover:-translate-y-0.5">
+    <div class="flex items-start justify-between gap-3">
+    <span class="font-display-cafe text-[17px] leading-snug text-ink group-hover:text-cream">${escapeHtml(getLocalizedField(subject.names))}</span>
+    <span aria-hidden="true" class="shrink-0 w-8 h-8 rounded-full border-[1.5px] border-ink group-hover:border-leaf bg-leaf group-hover:bg-leaf text-forest grid place-items-center transition-transform duration-300 group-hover:-rotate-45"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
     <div>${bottom}</div>
     </div>
     `;
@@ -3043,7 +3168,7 @@
       // Idea #1: Calm Focus Mode hides subject header & navigation tabs during active Test / Simulation
       if (focusMode) {
         return `
-    <div class="pt-5">
+    <div class="pt-6 max-w-4xl mx-auto">
     ${state.activeTab === 'test' ? renderTestTab(subject) : renderSimulationTab(subject)}
     </div>
     `;
@@ -3065,26 +3190,26 @@
               ];
 
       return `
-    <div class="pt-4">
-    <div class="mb-5">
-    <button onclick="goHome()" class="text-xs font-medium text-sageMuted hover:text-ink transition-colors mb-1.5 inline-block">
+    <div class="pt-8 sm:pt-10 max-w-4xl mx-auto">
+    <div class="mb-6">
+    <button onclick="goHome()" class="text-xs font-semibold text-sageMuted hover:text-ink transition-colors mb-2 inline-block">
     ${t('backToSubjects')}
     </button>
-    <h1 class="font-display-cafe text-2xl sm:text-3xl font-bold text-ink">
+    <h1 class="display-xl text-[2.6rem] sm:text-6xl text-ink">
     ${escapeHtml(getLocalizedField(subject.names))}
     </h1>
     </div>
 
-    <nav class="flex overflow-x-auto border-b border-rule gap-6 mb-8 no-scrollbar" aria-label="Workspace tabs">
+    <nav class="flex overflow-x-auto border-b-[1.5px] border-ink gap-7 mb-9 no-scrollbar" aria-label="Workspace tabs">
     ${tabs.map(tab => `
               <button
                 onclick="switchTab('${tab.id}')"
-                class="pb-2.5 text-xs sm:text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-              state.activeTab === tab.id
-                      ? 'border-sage text-ink font-semibold'
-                      : 'border-transparent text-inkSoft hover:text-ink'
-      }"
-              >${tab.label}</button>
+                class="sentence relative -mb-px pt-1 pb-2.5 text-[15px] whitespace-nowrap border-b-2 transition-colors ${
+      state.activeTab === tab.id
+              ? 'border-ink text-ink font-bold'
+              : 'border-transparent text-inkSoft hover:text-ink font-medium'
+    }"
+              >${tab.label.replace(/^\s*\d+\.\s*/, '')}</button>
             `).join('')}
     </nav>
 
@@ -3119,41 +3244,41 @@
     <div class="max-w-3xl">
     ${state.returnToTestReview ? `
               <div class="mb-5 pb-3 border-b border-rule">
-                <button onclick="returnFromTheoryToReview()" class="px-3.5 py-1.5 rounded-lg bg-sageMist text-ink text-xs font-medium hover:bg-sage hover:text-white transition-colors">
+                <button onclick="returnFromTheoryToReview()" class="px-3.5 py-2 rounded-lg bg-sageMist text-sageDark text-xs font-semibold hover:bg-sage hover:text-white transition-colors">
                   ${t('backToTestReview')}
                 </button>
               </div>
             ` : `
-              <button onclick="closeTopicLesson()" class="text-xs font-medium text-sageMuted hover:text-ink mb-4 inline-block">
+              <button onclick="closeTopicLesson()" class="text-xs font-semibold text-sageMuted hover:text-ink mb-5 inline-block">
                 ${t('backToTopicList')}
               </button>
             `}
 
-    <p class="text-xs uppercase tracking-wider text-sageMuted font-semibold mb-1">
+    <p class="text-xs uppercase tracking-[0.12em] text-sageMuted font-semibold mb-2">
     ${cat ? escapeHtml(getLocalizedField(cat.names)) : ''}
     </p>
-    <h2 class="font-editorial text-2xl font-semibold text-ink mb-6">
+    <h2 class="font-editorial text-[1.75rem] sm:text-[2rem] leading-tight font-semibold text-ink mb-7">
     ${escapeHtml(getLocalizedField(topic.title))}
     </h2>
 
-    <article class="prose-cafe space-y-4 text-ink leading-relaxed text-[15px] bg-creamSoft border border-rule rounded-lg p-6 sm:p-8">
+    <article class="prose-cafe space-y-4 text-ink bg-creamSoft border border-rule rounded-2xl p-6 sm:p-10 shadow-card">
     <style>
-    .prose-cafe h4 { font-family: 'Lora', Georgia, serif; font-size: 1.1rem; font-weight: 600; color: #0E1B16; margin-bottom: 0.5rem; }
+    .prose-cafe h4 { font-family: 'Lora', Georgia, serif; font-size: 1.2rem; font-weight: 600; color: #0E1B16; margin-bottom: 0.75rem; line-height: 1.35; }
     .prose-cafe ul { list-style-type: disc; padding-left: 1.25rem; }
-    .prose-cafe li { margin-bottom: 0.35rem; }
+    .prose-cafe li { margin-bottom: 0.5rem; padding-left: 0.25rem; }
     </style>
     ${getLocalizedField(topic.content)}
     </article>
 
-    <div class="mt-6 pt-4 border-t border-rule flex items-center justify-between">
+    <div class="mt-7 flex items-center justify-between">
     ${authed ? `
                 <button
                   onclick="toggleTopicCompletion('${topic.id}')"
-                  class="px-5 py-2 rounded-lg text-sm font-medium transition-colors ${
-                isDone
-                        ? 'bg-sageMist text-ink border border-sage'
-                        : 'bg-sage text-white hover:bg-sageDark'
-        }"
+                  class="px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+      isDone
+              ? 'bg-sageMist text-sageDark border border-sage/40'
+              : 'bg-sage text-white hover:bg-sageDark'
+    }"
                 >
                   ${isDone ? t('completedDone') : t('markCompleted')}
                 </button>
@@ -3171,49 +3296,51 @@
       const subjectTopics = TOPICS.filter(tp => tp.subjectId === subject.id);
 
       return `
-    <div class="max-w-3xl space-y-8">
-    <div class="flex items-center gap-4 text-xs">
+    <div class="max-w-3xl space-y-9">
+    <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-creamSoft border border-rule shadow-card text-xs">
     <button
     onclick="setTheoryFilter('all')"
-    class="pb-1 border-b-2 transition-colors ${state.theoryFilter === 'all' ? 'border-sage text-ink font-semibold' : 'border-transparent text-inkSoft hover:text-ink'}"
+    class="px-3.5 py-1.5 rounded-lg transition-colors ${state.theoryFilter === 'all' ? 'bg-sage text-white font-semibold' : 'text-inkSoft hover:text-ink hover:bg-cream font-medium'}"
     >${t('filterAllTopics')}</button>
     <button
     onclick="setTheoryFilter('incomplete')"
-    class="pb-1 border-b-2 transition-colors ${state.theoryFilter === 'incomplete' ? 'border-sage text-ink font-semibold' : 'border-transparent text-inkSoft hover:text-ink'}"
+    class="px-3.5 py-1.5 rounded-lg transition-colors ${state.theoryFilter === 'incomplete' ? 'bg-sage text-white font-semibold' : 'text-inkSoft hover:text-ink hover:bg-cream font-medium'}"
     >${t('filterIncomplete')}</button>
     </div>
 
     ${subject.categories.map(cat => {
-        let catTopics = subjectTopics.filter(tp => tp.categoryId === cat.id);
-        if (state.theoryFilter === 'incomplete' && authed && profile) {
-          catTopics = catTopics.filter(tp => !profile.completedTopics.includes(tp.id));
-        }
-        if (catTopics.length === 0) return '';
+    let catTopics = subjectTopics.filter(tp => tp.categoryId === cat.id);
+    if (state.theoryFilter === 'incomplete' && authed && profile) {
+    catTopics = catTopics.filter(tp => !profile.completedTopics.includes(tp.id));
+    }
+    if (catTopics.length === 0) return '';
 
-        return `
+    return `
               <div>
-                <h3 class="text-xs uppercase tracking-widest text-sageMuted font-semibold mb-2">
+                <h3 class="text-xs uppercase tracking-[0.12em] text-sageMuted font-semibold mb-3">
                   ${escapeHtml(getLocalizedField(cat.names))}
                 </h3>
-                <div class="stagger divide-y divide-rule border-t border-b border-rule">
+                <div class="stagger divide-y divide-rule/80 bg-creamSoft border border-rule rounded-2xl shadow-card overflow-hidden">
                   ${catTopics.map(tp => {
-          const done = authed && profile && profile.completedTopics.includes(tp.id);
-          return `
+      const done = authed && profile && profile.completedTopics.includes(tp.id);
+      return `
                       <button
                         onclick="openTopicLesson('${tp.id}')"
-                        class="w-full text-left py-3.5 px-2 hover:bg-creamSoft/80 transition-colors flex items-center justify-between gap-4"
+                        class="group w-full text-left py-4 px-5 hover:bg-cream/70 transition-colors flex items-center justify-between gap-4"
                       >
-                        <span class="text-sm sm:text-[15px] text-ink">${escapeHtml(getLocalizedField(tp.title))}</span>
-                        <span class="shrink-0 text-xs font-medium ${done ? 'text-sage font-semibold' : 'text-inkSoft'}">
-                          ${done ? '✓' : '▸'}
+                        <span class="text-sm sm:text-[15px] text-ink font-medium leading-snug">${escapeHtml(getLocalizedField(tp.title))}</span>
+                        <span class="shrink-0 w-7 h-7 rounded-full grid place-items-center text-xs font-bold transition-colors ${done ? 'bg-sage text-white' : 'text-inkSoft group-hover:text-sage group-hover:bg-sageMist'}">
+                          ${done
+              ? '<svg aria-label="✓" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+              : '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'}
                         </span>
                       </button>
                     `;
-        }).join('')}
+    }).join('')}
                 </div>
               </div>
             `;
-      }).join('')}
+    }).join('')}
     </div>
     `;
     }
@@ -3225,32 +3352,32 @@
       if (state.testPhase === 'setup') {
         const subjectTopics = TOPICS.filter(tp => tp.subjectId === subject.id);
         return `
-    <div class="max-w-xl space-y-6">
+    <div class="max-w-xl space-y-6 bg-creamSoft border border-rule rounded-2xl p-6 sm:p-8 shadow-card">
     <div>
-    <h2 class="font-editorial text-xl font-semibold text-ink">${t('testSetupTitle')}</h2>
+    <h2 class="font-editorial text-2xl font-semibold text-ink">${t('testSetupTitle')}</h2>
     <p class="text-sm text-inkSoft mt-1">${t('testSetupDesc')}</p>
     </div>
 
-    <div class="pt-2 border-t border-rule">
-    <label class="block text-xs uppercase tracking-wider text-sageMuted font-semibold mb-2.5">
+    <div class="pt-5 border-t border-rule/80">
+    <label class="block text-[11px] uppercase tracking-[0.12em] text-sageMuted font-semibold mb-2.5">
     ${t('questionCountLabel')}
     </label>
     <div class="inline-flex gap-2">
     ${[15, 30, 45].map(cnt => `
                   <button
                     onclick="state.testCount = ${cnt}; render();"
-                    class="px-4 py-1.5 rounded-lg border text-sm font-medium transition-colors ${
-                state.testCount === cnt
-                        ? 'bg-sage text-white border-sage'
-                        : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
-        }"
+                    class="min-w-[3.5rem] px-4 py-2 rounded-xl border text-sm font-semibold tnum transition-colors ${
+      state.testCount === cnt
+              ? 'bg-sage text-white border-sage'
+              : 'bg-creamSoft border-rule text-inkSoft hover:text-ink hover:border-sage/60'
+    }"
                   >${cnt}</button>
                 `).join('')}
     </div>
     </div>
 
-    <div class="pt-2 border-t border-rule">
-    <label class="block text-xs uppercase tracking-wider text-sageMuted font-semibold mb-2.5">
+    <div class="pt-5 border-t border-rule/80">
+    <label class="block text-[11px] uppercase tracking-[0.12em] text-sageMuted font-semibold mb-2.5">
     ${t('topicSelectionLabel')}
     </label>
     <div class="flex gap-5 mb-3">
@@ -3267,8 +3394,8 @@
     ${state.testTopicMode === 'custom' ? `
                 <div class="space-y-1.5 pt-2">
                   ${subjectTopics.map(tp => {
-          const checked = state.testSelectedTopics.includes(tp.id);
-          return `
+      const checked = state.testSelectedTopics.includes(tp.id);
+      return `
                       <label class="flex items-center gap-2.5 text-sm py-1 cursor-pointer">
                         <input
                           type="checkbox"
@@ -3279,17 +3406,17 @@
                         <span>${escapeHtml(getLocalizedField(tp.title))}</span>
                       </label>
                     `;
-        }).join('')}
+    }).join('')}
                 </div>
               ` : ''}
     </div>
 
     ${isAuthenticated() ? (() => {
-          const pool = QUESTIONS.filter(q => q.subjectId === subject.id &&
-                  (state.testTopicMode !== 'custom' || state.testSelectedTopics.includes(q.topicId)));
-          const c = classifyPool(pool, getQuestionStats());
-          return `
-    <div class="pt-2 border-t border-rule">
+    const pool = QUESTIONS.filter(q => q.subjectId === subject.id &&
+    (state.testTopicMode !== 'custom' || state.testSelectedTopics.includes(q.topicId)));
+    const c = classifyPool(pool, getQuestionStats());
+    return `
+    <div class="pt-5 border-t border-rule/80">
     <label class="flex items-start gap-2.5 cursor-pointer">
     <input type="checkbox" ${state.testSmart ? 'checked' : ''} onchange="state.testSmart = this.checked; render();" class="accent-sage w-4 h-4 mt-0.5" />
     <span>
@@ -3299,10 +3426,10 @@
     </span>
     </label>
     </div>`;
-        })() : ''}
+    })() : ''}
 
     <div class="pt-2">
-    <button onclick="startPracticeTest()" class="px-6 py-2.5 rounded-lg bg-sage hover:bg-sageDark text-white text-sm font-medium transition-colors">
+    <button onclick="startPracticeTest()" class="px-6 py-3 rounded-xl bg-sage hover:bg-sageDark text-white text-sm font-semibold transition-colors">
     ${t('startTestBtn')}
     </button>
     </div>
@@ -3321,7 +3448,7 @@
     <div class="max-w-3xl mx-auto space-y-6">
     <!-- Minimal Focus Header -->
     <div class="flex items-center justify-between pb-3 border-b border-rule text-xs sm:text-sm">
-    <button onclick="resetPracticeTestToSetup()" class="text-inkSoft hover:text-ink font-medium">
+    <button onclick="resetPracticeTestToSetup()" class="text-inkSoft hover:text-ink font-semibold">
     ${t('exitFocusBtn')} · ${escapeHtml(getLocalizedField(subject.names))}
     </button>
     <button onclick="finishPracticeTest()" class="px-4 py-1.5 rounded-lg bg-sage hover:bg-sageDark text-white text-xs font-medium transition-colors">
@@ -3331,17 +3458,17 @@
 
             <!-- 5-Box Question Navigator -->
     ${renderFiveBoxNavigator({
-          questions,
-          answers: state.testAnswers,
-          currentIndex: idx,
-          windowStart: state.testNavWindowStart,
-          mode: 'active',
-          onSelect: 'selectTestQuestion',
-          onWindowChange: 'shiftTestNavWindow'
-        })}
+    questions,
+    answers: state.testAnswers,
+    currentIndex: idx,
+    windowStart: state.testNavWindowStart,
+    mode: 'active',
+    onSelect: 'selectTestQuestion',
+    onWindowChange: 'shiftTestNavWindow'
+    })}
 
             <!-- Clean Paper Question Area -->
-    <div data-q class="bg-creamSoft border border-rule rounded-xl p-6 sm:p-8 space-y-5">
+    <div data-q class="bg-creamSoft border border-rule rounded-2xl p-6 sm:p-9 space-y-6 shadow-card">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-inkSoft">
     <span class="font-semibold text-ink">${t('questionOf', { current: idx + 1, total: questions.length })}</span>
     <span class="flex items-center gap-2">
@@ -3356,18 +3483,18 @@
     <button
     onclick="selectTestQuestion(${Math.max(0, idx - 1)})"
     ${idx === 0 ? 'disabled' : ''}
-    class="px-4 py-2 rounded-lg border border-rule text-sm text-ink disabled:opacity-35 hover:bg-cream transition-colors"
+    class="px-4 py-2.5 rounded-xl border border-rule bg-creamSoft text-sm font-medium text-ink disabled:opacity-35 hover:border-sage/60 transition-colors"
     >${t('prevQuestion')}</button>
 
     ${idx < questions.length - 1 ? `
                   <button
                     onclick="selectTestQuestion(${idx + 1})"
-                    class="px-4 py-2 rounded-lg bg-sage text-white text-sm font-medium hover:bg-sageDark transition-colors"
+                    class="px-5 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:bg-sageDark transition-colors"
                   >${t('nextQuestion')}</button>
                 ` : `
                   <button
                     onclick="finishPracticeTest()"
-                    class="px-5 py-2 rounded-lg bg-sage text-white text-sm font-medium hover:bg-sageDark transition-colors"
+                    class="px-5 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:bg-sageDark transition-colors"
                   >${t('finishTestBtn')}</button>
                 `}
     </div>
@@ -3398,11 +3525,11 @@
       return `
     <div class="max-w-3xl space-y-6">
     <!-- Clean Summary Line -->
-    <div class="pb-5 border-b border-rule flex flex-wrap items-center justify-between gap-4">
+    <div class="p-6 sm:p-7 bg-creamSoft border border-rule rounded-2xl shadow-card flex flex-wrap items-center justify-between gap-5">
     <div>
-    <h2 class="font-editorial text-xl font-semibold text-ink">${t('testResultsTitle')}</h2>
+    <h2 class="font-editorial text-2xl font-semibold text-ink">${t('testResultsTitle')}</h2>
     <p class="text-sm text-inkSoft mt-1">
-    ${t('scoreLabel')}: <strong class="text-ink">${score} / ${maxScore}</strong> (${pct}%)
+    ${t('scoreLabel')}: <strong class="text-ink font-display-cafe text-lg tnum">${score} / ${maxScore}</strong> <span class="tnum">(${pct}%)</span>
     </p>
     </div>
     <div class="flex flex-wrap items-center gap-2.5">
@@ -3411,10 +3538,10 @@
                   onclick="savePracticeTestResult()"
                   ${state.testSavedNotice ? 'disabled' : ''}
                   class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-              state.testSavedNotice
-                      ? 'bg-sageMist text-ink border border-sage'
-                      : 'bg-sage text-white hover:bg-sageDark'
-      }"
+      state.testSavedNotice
+              ? 'bg-sageMist text-ink border border-sage'
+              : 'bg-sage text-white hover:bg-sageDark'
+    }"
                 >${state.testSavedNotice ? t('savedSuccess') + ' ✓' : t('saveTestBtn')}</button>
               ` : `
                 <button onclick="openModal('account')" class="px-3.5 py-2 rounded-lg border border-rule text-xs font-medium text-ink hover:bg-creamSoft">
@@ -3443,15 +3570,15 @@
             <p class="text-sm text-sage font-medium py-6">${t('noIncorrectMsg')}</p>
           ` : `
             ${renderFiveBoxNavigator({
-        questions: displayedIndices.map(i => allQuestions[i]),
-        originalIndices: displayedIndices,
-        answers: state.testAnswers,
-        currentIndex: state.testCurrentIndex,
-        windowStart: state.testNavWindowStart,
-        mode: 'review',
-        onSelect: 'selectTestQuestion',
-        onWindowChange: 'shiftTestNavWindow'
-      })}
+      questions: displayedIndices.map(i => allQuestions[i]),
+      originalIndices: displayedIndices,
+      answers: state.testAnswers,
+      currentIndex: state.testCurrentIndex,
+      windowStart: state.testNavWindowStart,
+      mode: 'review',
+      onSelect: 'selectTestQuestion',
+      onWindowChange: 'shiftTestNavWindow'
+    })}
 
             ${renderQuestionReviewCard(subject, currentQ, state.testCurrentIndex, allQuestions.length, state.testAnswers[currentQ.id], state.testOpenDerivations, 'toggleTestDerivation')}
 
@@ -3459,12 +3586,12 @@
               <button
                 onclick="selectTestQuestion(${displayedIndices[Math.max(0, activeDisplayPos - 1)]})"
                 ${activeDisplayPos <= 0 ? 'disabled' : ''}
-                class="px-4 py-2 rounded-lg border border-rule text-sm disabled:opacity-35 hover:bg-creamSoft"
+                class="px-4 py-2.5 rounded-xl border border-rule bg-creamSoft text-sm font-medium text-ink disabled:opacity-35 hover:border-sage/60 hover:bg-white"
               >${t('prevQuestion')}</button>
               <button
                 onclick="selectTestQuestion(${displayedIndices[Math.min(displayedIndices.length - 1, activeDisplayPos + 1)]})"
                 ${activeDisplayPos >= displayedIndices.length - 1 ? 'disabled' : ''}
-                class="px-4 py-2 rounded-lg border border-rule text-sm disabled:opacity-35 hover:bg-creamSoft"
+                class="px-4 py-2.5 rounded-xl border border-rule bg-creamSoft text-sm font-medium text-ink disabled:opacity-35 hover:border-sage/60 hover:bg-white"
               >${t('nextQuestion')}</button>
             </div>
           `}
@@ -3503,7 +3630,7 @@
     <button
     onclick="${onSelect}(${realIdx})"
     aria-label="Question ${realIdx + 1}"
-    class="w-11 h-10 rounded-lg border flex flex-col items-center justify-center gap-0.5 text-sm transition-all ${styleClass} ${isCurrent ? 'ring-2 ring-sage ring-offset-1 ring-offset-cream' : ''}"
+    class="w-11 h-11 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-sm tnum transition-all ${styleClass} ${isCurrent ? 'ring-2 ring-sage ring-offset-1 ring-offset-cream' : ''}"
     >
     <span>${realIdx + 1}</span>
     ${dotHtml}
@@ -3528,7 +3655,7 @@
     <button
     onclick="${onSelect}(${realIdx})"
     aria-label="Question ${realIdx + 1}"
-    class="w-11 h-10 rounded-lg border flex flex-col items-center justify-center leading-none text-xs font-semibold transition-all ${boxClass} ${isCurrent ? 'ring-2 ring-sage ring-offset-1 ring-offset-cream' : ''}"
+    class="w-11 h-11 rounded-xl border flex flex-col items-center justify-center leading-none text-xs font-semibold tnum transition-all ${boxClass} ${isCurrent ? 'ring-2 ring-sage ring-offset-1 ring-offset-cream' : ''}"
     >
     <span>${realIdx + 1}</span>
     <span class="text-[11px] mt-0.5">${symbol}</span>
@@ -3542,9 +3669,9 @@
     <button
     onclick="${onWindowChange}(-5)"
     ${!canPrev ? 'disabled' : ''}
-    class="w-9 h-9 rounded-lg border border-rule bg-creamSoft text-ink text-sm disabled:opacity-30 hover:border-sage transition-colors"
+    class="w-10 h-10 grid place-items-center rounded-xl border border-rule bg-creamSoft text-ink disabled:opacity-30 hover:border-sage/60 shadow-card transition-colors"
     aria-label="Previous 5 questions"
-    >‹</button>
+    ><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
 
     <div class="flex items-center justify-center gap-2 flex-wrap">
     ${boxesHtml}
@@ -3553,9 +3680,9 @@
     <button
     onclick="${onWindowChange}(5)"
     ${!canNext ? 'disabled' : ''}
-    class="w-9 h-9 rounded-lg border border-rule bg-creamSoft text-ink text-sm disabled:opacity-30 hover:border-sage transition-colors"
+    class="w-10 h-10 grid place-items-center rounded-xl border border-rule bg-creamSoft text-ink disabled:opacity-30 hover:border-sage/60 shadow-card transition-colors"
     aria-label="Next 5 questions"
-    >›</button>
+    ><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
     `;
     }
@@ -3570,25 +3697,25 @@
     <p class="text-base sm:text-[17px] font-medium text-ink leading-relaxed">${escapeHtml(promptText)}</p>
     <div class="space-y-2.5">
     ${q.options.map((opt, idx) => {
-          const selected = currentVal === idx;
-          return `
+    const selected = currentVal === idx;
+    return `
                   <button
                     onclick="${handlerName}('${q.id}', ${idx})"
-                    class="w-full text-left p-3.5 rounded-lg border transition-all flex items-center gap-3.5 ${
-                  selected
-                          ? 'bg-sageMist/70 border-sage text-ink font-medium'
-                          : 'bg-cream/50 border-rule hover:border-sage text-ink'
-          }"
+                    class="w-full text-left px-4 py-3.5 rounded-xl border transition-all flex items-center gap-3.5 ${
+      selected
+              ? 'bg-sageMist/70 border-sage text-ink font-medium shadow-[0_0_0_3px_rgba(20,104,74,.12)]'
+              : 'bg-creamSoft border-rule hover:border-sage/60 hover:bg-cream/60 text-ink'
+    }"
                   >
                     <span class="w-7 h-7 rounded-full border flex items-center justify-center text-xs font-semibold shrink-0 ${
-                  selected
-                          ? 'bg-sage text-white border-sage'
-                          : 'border-inkSoft/40 text-inkSoft'
-          }">${letters[idx] || (idx + 1)}</span>
+      selected
+              ? 'bg-sage text-white border-sage'
+              : 'border-inkSoft/40 text-inkSoft'
+    }">${letters[idx] || (idx + 1)}</span>
                     <span class="text-sm sm:text-[15px]">${escapeHtml(getLocalizedField(opt))}</span>
                   </button>
                 `;
-        }).join('')}
+    }).join('')}
     </div>
     </div>
     `;
@@ -3604,25 +3731,25 @@
     </div>
     <div class="space-y-2.5">
     ${q.options.map((opt, idx) => {
-          const checked = selectedArr.includes(idx);
-          return `
+    const checked = selectedArr.includes(idx);
+    return `
                   <button
                     onclick="${handlerName}('${q.id}', ${idx}, 'multi')"
-                    class="w-full text-left p-3.5 rounded-lg border transition-all flex items-center gap-3.5 ${
-                  checked
-                          ? 'bg-sageMist/70 border-sage text-ink font-medium'
-                          : 'bg-cream/50 border-rule hover:border-sage text-ink'
-          }"
+                    class="w-full text-left px-4 py-3.5 rounded-xl border transition-all flex items-center gap-3.5 ${
+      checked
+              ? 'bg-sageMist/70 border-sage text-ink font-medium shadow-[0_0_0_3px_rgba(20,104,74,.12)]'
+              : 'bg-creamSoft border-rule hover:border-sage/60 hover:bg-cream/60 text-ink'
+    }"
                   >
                     <span class="w-5 h-5 rounded border flex items-center justify-center text-xs shrink-0 ${
-                  checked
-                          ? 'bg-sage text-white border-sage'
-                          : 'border-inkSoft/40 bg-creamSoft'
-          }">${checked ? '✓' : ''}</span>
+      checked
+              ? 'bg-sage text-white border-sage'
+              : 'border-inkSoft/40 bg-creamSoft'
+    }">${checked ? '✓' : ''}</span>
                     <span class="text-sm sm:text-[15px]">${escapeHtml(getLocalizedField(opt))}</span>
                   </button>
                 `;
-        }).join('')}
+    }).join('')}
     </div>
     </div>
     `;
@@ -3639,7 +3766,7 @@
     value="${escapeHtml(textVal)}"
     oninput="${handlerName}('${q.id}', this.value, 'open')"
     placeholder="${t('fillInPlaceholder')}"
-    class="w-full max-w-md px-4 py-2.5 rounded-lg bg-cream border border-rule text-ink text-base focus:outline-none focus:border-sage"
+    class="w-full max-w-md px-4 py-3 rounded-xl bg-cream border border-rule text-ink text-base focus:outline-none focus:border-sage"
     />
     </div>
     `;
@@ -3668,21 +3795,21 @@
         optionsOrTextHtml = `
     <div class="space-y-2 mt-4">
     ${q.options.map((opt, optIdx) => {
-          const isCorrectOpt = correctArr.includes(optIdx);
-          const isUserOpt = userArr.includes(optIdx);
-          let rowStyle = 'border-rule bg-cream/40 text-inkSoft';
-          let badge = '';
+    const isCorrectOpt = correctArr.includes(optIdx);
+    const isUserOpt = userArr.includes(optIdx);
+    let rowStyle = 'border-rule bg-cream/40 text-inkSoft';
+    let badge = '';
 
-          if (isCorrectOpt) {
-            rowStyle = 'border-emerald-600 bg-emerald-50/80 text-emerald-950 font-medium';
-            badge = `<span class="text-xs font-semibold text-emerald-700">${t('correctAnswer')} ✓</span>`;
-          } else if (isUserOpt && !isCorrectOpt) {
-            rowStyle = 'border-rose-500 bg-rose-50/80 text-rose-950';
-            badge = `<span class="text-xs font-semibold text-rose-700">${t('yourAnswer')} ✕</span>`;
-          }
+    if (isCorrectOpt) {
+    rowStyle = 'border-emerald-600 bg-emerald-50/80 text-emerald-950 font-medium';
+    badge = `<span class="text-xs font-semibold text-emerald-700">${t('correctAnswer')} ✓</span>`;
+    } else if (isUserOpt && !isCorrectOpt) {
+    rowStyle = 'border-rose-500 bg-rose-50/80 text-rose-950';
+    badge = `<span class="text-xs font-semibold text-rose-700">${t('yourAnswer')} ✕</span>`;
+    }
 
-          return `
-                <div class="p-3 rounded-lg border flex items-center justify-between gap-3 ${rowStyle}">
+    return `
+                <div class="px-4 py-3 rounded-xl border flex items-center justify-between gap-3 ${rowStyle}">
                   <div class="flex items-center gap-3">
                     <span class="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs font-semibold shrink-0">
                       ${letters[optIdx] || (optIdx + 1)}
@@ -3692,7 +3819,7 @@
                   ${badge}
                 </div>
               `;
-        }).join('')}
+    }).join('')}
     </div>
     `;
       } else {
@@ -3715,7 +3842,7 @@
       }
 
       return `
-    <div data-q class="bg-creamSoft border border-rule rounded-xl p-6 sm:p-7 space-y-4">
+    <div data-q class="bg-creamSoft border border-rule rounded-2xl p-6 sm:p-8 space-y-5 shadow-card">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
     <span class="font-semibold text-ink">
     ${t('questionOf', { current: idx + 1, total })}
@@ -3779,12 +3906,12 @@
             <!-- Sample Essay Outlines -->
     <div class="space-y-3">
     <h3 class="text-xs uppercase tracking-widest text-sageMuted font-semibold">${t('essayOutlinesTitle')}</h3>
-    <div class="divide-y divide-rule border-t border-b border-rule">
+    <div class="divide-y divide-rule/80 bg-creamSoft border border-rule rounded-2xl shadow-card overflow-hidden">
     ${outlines.map(item => `
-                <details class="group py-3">
-                  <summary class="cursor-pointer font-medium text-sm text-ink flex items-center justify-between gap-3">
+                <details class="group px-5 py-4 hover:bg-cream/40 transition-colors">
+                  <summary class="cursor-pointer font-semibold text-sm text-ink flex items-center justify-between gap-4 leading-snug">
                     <span>${escapeHtml(item.prompt)}</span>
-                    <span class="text-xs text-sageMuted group-open:rotate-180 transition-transform">▾</span>
+                    <span class="shrink-0 w-7 h-7 rounded-full grid place-items-center text-sageMuted bg-sageMist/60 group-open:rotate-180 transition-transform"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                   </summary>
                   <div class="pt-3 space-y-2 text-xs sm:text-sm text-inkSoft leading-relaxed">
                     <p>${escapeHtml(item.intro)}</p>
@@ -3811,10 +3938,10 @@
     </div>
 
     <div>
-    <label class="block text-xs uppercase tracking-wider text-sageMuted font-semibold mb-1.5">${t('essayTopicSelect')}</label>
+    <label class="block text-[11px] uppercase tracking-[0.12em] text-sageMuted font-semibold mb-1.5">${t('essayTopicSelect')}</label>
     <select
     onchange="state.essaySelectedPromptIdx = Number(this.value); render();"
-    class="w-full px-3.5 py-2 rounded-lg bg-creamSoft border border-rule text-sm text-ink focus:outline-none focus:border-sage"
+    class="w-full px-4 py-2.5 rounded-xl bg-creamSoft border border-rule text-sm text-ink focus:outline-none focus:border-sage"
     >
     ${outlines.map((o, idx) => `
                   <option value="${idx}" ${state.essaySelectedPromptIdx === idx ? 'selected' : ''}>${escapeHtml(o.prompt)}</option>
@@ -3827,7 +3954,7 @@
     value="${escapeHtml(state.essayTitle)}"
     oninput="state.essayTitle = this.value"
     placeholder="${t('essayTitleInputPlaceholder')}"
-    class="w-full px-3.5 py-2 rounded-lg bg-creamSoft border border-rule text-sm text-ink focus:outline-none focus:border-sage"
+    class="w-full px-4 py-2.5 rounded-xl bg-creamSoft border border-rule text-sm text-ink focus:outline-none focus:border-sage"
     />
 
     <textarea
@@ -3836,7 +3963,7 @@
     onkeydown="handleEssayTabKey(event, 'essay')"
     oninput="handleEssayInput(this.value)"
     placeholder="${t('essayPlaceholder')}"
-    class="w-full px-4 rounded-xl border border-rule text-ink text-[15px] lined-paper focus:outline-none focus:border-sage"
+    class="w-full px-5 rounded-2xl border border-rule text-ink text-[15px] lined-paper focus:outline-none focus:border-sage"
     >${escapeHtml(state.essayText)}</textarea>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -3867,7 +3994,7 @@
 
     function renderEssayFeedbackPanel(fb) {
       return `
-    <div class="mt-4 p-5 rounded-xl bg-creamSoft border border-rule space-y-4">
+    <div class="mt-5 p-5 sm:p-6 rounded-2xl bg-creamSoft border border-rule space-y-4 shadow-card">
     <div class="flex items-center justify-between border-b border-rule pb-2.5">
     <h4 class="font-semibold text-sm text-ink">${t('essayFeedbackTitle')}</h4>
     <span class="text-xs font-medium ${fb.wordCountOk && fb.structureOk ? 'text-sage' : 'text-amber-700'}">
@@ -3876,19 +4003,19 @@
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-    <div class="p-3 rounded-lg bg-cream border border-rule">
+    <div class="p-3.5 rounded-xl bg-cream/70 border border-rule/80">
     <span class="text-inkSoft block">${t('wordCountLabel')}</span>
     <span class="text-sm font-semibold ${fb.wordCountOk ? 'text-sage' : 'text-amber-700'}">${fb.totalWords} / ${fb.range}</span>
     </div>
-    <div class="p-3 rounded-lg bg-cream border border-rule">
+    <div class="p-3.5 rounded-xl bg-cream/70 border border-rule/80">
     <span class="text-inkSoft block">${t('essayIntro')}</span>
     <span class="text-sm font-semibold ${fb.introOk ? 'text-sage' : 'text-amber-700'}">${fb.introPct}% (20–30%)</span>
     </div>
-    <div class="p-3 rounded-lg bg-cream border border-rule">
+    <div class="p-3.5 rounded-xl bg-cream/70 border border-rule/80">
     <span class="text-inkSoft block">${t('essayBody')}</span>
     <span class="text-sm font-semibold ${fb.bodyOk ? 'text-sage' : 'text-amber-700'}">${fb.bodyPct}% (60–70%)</span>
     </div>
-    <div class="p-3 rounded-lg bg-cream border border-rule">
+    <div class="p-3.5 rounded-xl bg-cream/70 border border-rule/80">
     <span class="text-inkSoft block">${t('essayConclusion')}</span>
     <span class="text-sm font-semibold ${fb.concOk ? 'text-sage' : 'text-amber-700'}">${fb.concPct}% (10–20%)</span>
     </div>
@@ -3903,8 +4030,8 @@
     function renderSimulationTab(subject) {
       if (state.simPhase === 'briefing') {
         return `
-    <div class="max-w-xl space-y-6">
-    <h2 class="font-editorial text-xl font-semibold text-ink">${t('simBriefingTitle')}</h2>
+    <div class="max-w-xl space-y-6 bg-creamSoft border border-rule rounded-2xl p-6 sm:p-8 shadow-card">
+    <h2 class="font-editorial text-2xl font-semibold text-ink">${t('simBriefingTitle')}</h2>
 
     <ul class="list-disc pl-5 text-sm text-inkSoft space-y-2 leading-relaxed">
     <li>${t('simRuleTime')}</li>
@@ -3914,12 +4041,12 @@
     <div class="pt-3 flex flex-wrap items-center gap-3">
     <button
     onclick="startMaturaSimulation()"
-    class="px-5 py-2.5 rounded-lg bg-sage hover:bg-sageDark text-white text-sm font-medium transition-colors"
+    class="px-6 py-3 rounded-xl bg-sage hover:bg-sageDark text-white text-sm font-semibold transition-colors"
     >${t('startSimBtn')}</button>
 
     <button
     onclick="openModal('print')"
-    class="px-5 py-2.5 rounded-lg border border-rule bg-creamSoft hover:border-sage text-sm text-ink transition-colors"
+    class="px-6 py-3 rounded-xl border border-rule bg-creamSoft hover:border-sage/60 text-sm font-semibold text-ink transition-colors"
     >${t('printTestBtn')}</button>
     </div>
     </div>
@@ -3938,14 +4065,14 @@
     <!-- Calm Minimal Focus Top Bar -->
     <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-rule text-xs sm:text-sm">
     <div class="flex items-center gap-3">
-    <button onclick="exitSimulationToBriefing()" class="text-inkSoft hover:text-ink font-medium">
+    <button onclick="exitSimulationToBriefing()" class="text-inkSoft hover:text-ink font-semibold">
     ${t('exitFocusBtn')} · ${escapeHtml(getLocalizedField(subject.names))}
     </button>
-    <span class="text-rule">|</span>
-    <span id="sim-timer" class="font-mono font-semibold text-ink">${formatTimer(state.simSecondsLeft)}</span>
+    <span class="hidden sm:inline text-rule">|</span>
+    <span id="sim-timer" class="font-display-cafe tnum text-[15px] tracking-normal px-3 py-1 rounded-lg bg-night text-sun shadow-card">${formatTimer(state.simSecondsLeft)}</span>
     </div>
 
-    <div class="flex items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2.5">
     <button
     onclick="state.simShowOmr = !state.simShowOmr; render();"
     class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
@@ -3972,18 +4099,18 @@
                 <button
                   onclick="state.simSubPart = 'test'; render();"
                   class="px-4 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                state.simSubPart === 'test'
-                        ? 'bg-sage text-white border-sage'
-                        : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
-        }"
+      state.simSubPart === 'test'
+              ? 'bg-sage text-white border-sage'
+              : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
+    }"
                 >${t('part1Test')} (${questions.length})</button>
                 <button
                   onclick="state.simSubPart = 'essay'; render();"
                   class="px-4 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                state.simSubPart === 'essay'
-                        ? 'bg-sage text-white border-sage'
-                        : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
-        }"
+      state.simSubPart === 'essay'
+              ? 'bg-sage text-white border-sage'
+              : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
+    }"
                 >${t('part2Essay')}</button>
               </div>
             ` : ''}
@@ -3992,16 +4119,16 @@
     <div class="${state.simShowOmr ? 'lg:col-span-7' : ''} space-y-5">
     ${(subject.isMath || state.simSubPart === 'test') ? `
                   ${renderFiveBoxNavigator({
-          questions,
-          answers: state.simAnswers,
-          currentIndex: idx,
-          windowStart: state.simNavWindowStart,
-          mode: 'active',
-          onSelect: 'selectSimQuestion',
-          onWindowChange: 'shiftSimNavWindow'
-        })}
+      questions,
+      answers: state.simAnswers,
+      currentIndex: idx,
+      windowStart: state.simNavWindowStart,
+      mode: 'active',
+      onSelect: 'selectSimQuestion',
+      onWindowChange: 'shiftSimNavWindow'
+    })}
 
-                  <div data-q class="bg-creamSoft border border-rule rounded-xl p-6 sm:p-7 space-y-5">
+                  <div data-q class="bg-creamSoft border border-rule rounded-2xl p-6 sm:p-8 space-y-6 shadow-card">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-inkSoft">
                       <span class="font-semibold text-ink">${t('questionOf', { current: idx + 1, total: questions.length })}</span>
                       ${topic ? `<span>${escapeHtml(getLocalizedField(topic.title))}</span>` : ''}
@@ -4013,31 +4140,31 @@
                       <button
                         onclick="selectSimQuestion(${Math.max(0, idx - 1)})"
                         ${idx === 0 ? 'disabled' : ''}
-                        class="px-4 py-2 rounded-lg border border-rule text-sm disabled:opacity-35 hover:bg-cream"
+                        class="px-4 py-2.5 rounded-xl border border-rule bg-creamSoft text-sm font-medium text-ink disabled:opacity-35 hover:border-sage/60"
                       >${t('prevQuestion')}</button>
 
                       ${idx < questions.length - 1 ? `
                         <button
                           onclick="selectSimQuestion(${idx + 1})"
-                          class="px-4 py-2 rounded-lg bg-sage text-white text-sm font-medium hover:bg-sageDark"
+                          class="px-5 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:bg-sageDark"
                         >${t('nextQuestion')}</button>
                       ` : (!subject.isMath ? `
                         <button
                           onclick="state.simSubPart = 'essay'; render();"
-                          class="px-4 py-2 rounded-lg bg-sage text-white text-sm font-medium hover:bg-sageDark"
+                          class="px-5 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:bg-sageDark"
                         >${t('part2Essay')} →</button>
                       ` : `
                         <button
                           onclick="finishMaturaSimulation()"
-                          class="px-4 py-2 rounded-lg bg-sage text-white text-sm font-medium hover:bg-sageDark"
+                          class="px-5 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:bg-sageDark"
                         >${t('finishSimBtn')}</button>
                       `)}
                     </div>
                   </div>
                 ` : `
-                  <div class="bg-creamSoft border border-rule rounded-xl p-6 space-y-4">
+                  <div class="bg-creamSoft border border-rule rounded-2xl p-6 sm:p-7 space-y-5 shadow-card">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs uppercase tracking-wider text-sageMuted font-semibold">${t('part2Essay')}</span>
+                      <span class="text-[11px] uppercase tracking-[0.12em] text-sageMuted font-semibold">${t('part2Essay')}</span>
                       <span class="text-xs text-inkSoft">${t('wordCountLabel')}: <strong id="sim-word-count">${countWords(state.simEssayText)}</strong> / 260–460</span>
                     </div>
                     ${renderEssaySheet(state.simEssayPrompt, questions.length + 1)}
@@ -4047,14 +4174,14 @@
                       onkeydown="handleEssayTabKey(event, 'sim')"
                       oninput="state.simEssayText = this.value; const el = document.getElementById('sim-word-count'); if(el) el.textContent = countWords(this.value);"
                       placeholder="${t('essayPlaceholder')}"
-                      class="w-full px-4 rounded-xl border border-rule text-ink text-[15px] lined-paper focus:outline-none focus:border-sage"
+                      class="w-full px-5 rounded-2xl border border-rule text-ink text-[15px] lined-paper focus:outline-none focus:border-sage"
                     >${escapeHtml(state.simEssayText)}</textarea>
                   </div>
                 `}
     </div>
 
     ${state.simShowOmr ? `
-                <aside class="lg:col-span-5 bg-creamSoft border border-rule rounded-xl p-4 max-h-[540px] overflow-y-auto">
+                <aside class="lg:col-span-5 lg:sticky lg:top-6 bg-creamSoft border border-rule rounded-2xl p-4 sm:p-5 max-h-[560px] overflow-y-auto shadow-card">
                   <div class="flex items-center justify-between border-b border-rule pb-2 mb-3">
                     <h3 class="text-xs font-semibold uppercase tracking-wider text-ink">${t('omrSheetTitle')}</h3>
                     <button onclick="openModal('omrGuide')" class="text-xs text-sage underline">${t('omrGuideBtn')}</button>
@@ -4092,13 +4219,13 @@
       return `
     <div class="max-w-3xl space-y-6">
     <!-- Integrated Summary with Idea #4 (DIC Grade 1-5 & Percentile) -->
-    <div class="pb-5 border-b border-rule flex flex-wrap items-center justify-between gap-4">
+    <div class="p-6 sm:p-7 bg-creamSoft border border-rule rounded-2xl shadow-card flex flex-wrap items-center justify-between gap-5">
     <div class="space-y-1">
-    <h2 class="font-editorial text-xl font-semibold text-ink">${t('simResultsTitle')}</h2>
+    <h2 class="font-editorial text-2xl font-semibold text-ink">${t('simResultsTitle')}</h2>
     <div class="flex flex-wrap items-center gap-4 text-sm text-inkSoft">
-    <span>${t('scoreLabel')}: <strong class="text-ink">${score} / ${maxScore}</strong> (${pct}%)</span>
+    <span>${t('scoreLabel')}: <strong class="text-ink font-display-cafe text-lg tnum">${score} / ${maxScore}</strong> <span class="tnum">(${pct}%)</span></span>
     <span>•</span>
-    <span>${t('dicGradeLabel')}: <strong class="text-sage font-bold">${dic.grade}</strong></span>
+    <span>${t('dicGradeLabel')}: <strong class="inline-grid place-items-center w-8 h-8 ml-1 rounded-lg bg-sun text-night font-display-cafe text-base tnum align-middle">${dic.grade}</strong></span>
     <span>•</span>
     <span>${t('dicPercentileLabel')}: <strong class="text-ink">${t('percentileSuffix', { p: dic.percentile })}</strong></span>
     </div>
@@ -4110,10 +4237,10 @@
                   onclick="saveSimulationResult()"
                   ${state.simSavedNotice ? 'disabled' : ''}
                   class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-              state.simSavedNotice
-                      ? 'bg-sageMist text-ink border border-sage'
-                      : 'bg-sage text-white hover:bg-sageDark'
-      }"
+      state.simSavedNotice
+              ? 'bg-sageMist text-ink border border-sage'
+              : 'bg-sage text-white hover:bg-sageDark'
+    }"
                 >${state.simSavedNotice ? t('savedSuccess') + ' ✓' : t('saveSimBtn')}</button>
               ` : `
                 <button onclick="openModal('account')" class="px-3.5 py-2 rounded-lg border border-rule text-xs font-medium text-ink hover:bg-creamSoft">
@@ -4143,15 +4270,15 @@
             <p class="text-sm text-sage font-medium py-4">${t('noIncorrectMsg')}</p>
           ` : `
             ${renderFiveBoxNavigator({
-        questions: displayedIndices.map(i => allQuestions[i]),
-        originalIndices: displayedIndices,
-        answers: state.simAnswers,
-        currentIndex: state.simCurrentIndex,
-        windowStart: state.simNavWindowStart,
-        mode: 'review',
-        onSelect: 'selectSimQuestion',
-        onWindowChange: 'shiftSimNavWindow'
-      })}
+      questions: displayedIndices.map(i => allQuestions[i]),
+      originalIndices: displayedIndices,
+      answers: state.simAnswers,
+      currentIndex: state.simCurrentIndex,
+      windowStart: state.simNavWindowStart,
+      mode: 'review',
+      onSelect: 'selectSimQuestion',
+      onWindowChange: 'shiftSimNavWindow'
+    })}
 
             ${renderQuestionReviewCard(subject, currentQ, state.simCurrentIndex, allQuestions.length, state.simAnswers[currentQ.id], state.simOpenDerivations, 'toggleSimDerivation')}
 
@@ -4159,12 +4286,12 @@
               <button
                 onclick="selectSimQuestion(${displayedIndices[Math.max(0, activeDisplayPos - 1)]})"
                 ${activeDisplayPos <= 0 ? 'disabled' : ''}
-                class="px-4 py-2 rounded-lg border border-rule text-sm disabled:opacity-35 hover:bg-creamSoft"
+                class="px-4 py-2.5 rounded-xl border border-rule bg-creamSoft text-sm font-medium text-ink disabled:opacity-35 hover:border-sage/60 hover:bg-white"
               >${t('prevQuestion')}</button>
               <button
                 onclick="selectSimQuestion(${displayedIndices[Math.min(displayedIndices.length - 1, activeDisplayPos + 1)]})"
                 ${activeDisplayPos >= displayedIndices.length - 1 ? 'disabled' : ''}
-                class="px-4 py-2 rounded-lg border border-rule text-sm disabled:opacity-35 hover:bg-creamSoft"
+                class="px-4 py-2.5 rounded-xl border border-rule bg-creamSoft text-sm font-medium text-ink disabled:opacity-35 hover:border-sage/60 hover:bg-white"
               >${t('nextQuestion')}</button>
             </div>
           `}
@@ -4177,8 +4304,8 @@
               ${renderEssayFeedbackPanel(essayFb)}
               ${renderAiEssayBlock('sim')}
               ${state.simEssayText && state.simEssayText.trim() ? `
-                <div class="p-5 rounded-xl bg-creamSoft border border-rule space-y-2">
-                  <span class="text-xs uppercase tracking-wider text-sageMuted font-semibold block">${t('submittedEssayLabel')}</span>
+                <div class="p-5 sm:p-6 rounded-2xl bg-creamSoft border border-rule space-y-3 shadow-card">
+                  <span class="text-[11px] uppercase tracking-[0.12em] text-sageMuted font-semibold block">${t('submittedEssayLabel')}</span>
                   <div class="text-sm text-ink whitespace-pre-wrap leading-relaxed">${escapeHtml(state.simEssayText)}</div>
                 </div>
               ` : ''}
@@ -4199,8 +4326,8 @@
     <div
     onclick="selectSimQuestionFromOmr(${qIdx})"
     class="cursor-pointer px-2.5 py-1.5 rounded-lg flex items-center justify-between text-xs border ${
-                isCurrent ? 'border-sage bg-sageMist/50' : 'border-transparent hover:bg-cream'
-        }"
+    isCurrent ? 'border-sage bg-sageMist/50' : 'border-transparent hover:bg-cream'
+    }"
   >
   <span class="font-semibold w-7 text-ink">${qIdx + 1}.</span>
   <span class="px-2 py-0.5 rounded border text-[11px] ${
@@ -4253,7 +4380,7 @@
         return `
   <div class="max-w-md py-10 space-y-3">
           <p class="text-sm text-inkSoft">${t('guestLockMsg')}</p>
-  <button onclick="openModal('account')" class="px-5 py-2 rounded-lg bg-sage text-white text-sm font-medium hover:bg-sageDark">
+  <button onclick="openModal('account')" class="px-5 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:bg-sageDark">
     ${t('signInBtn')}
   </button>
   </div>
@@ -4286,10 +4413,10 @@
           ${subTabs.map(st => `
               <button
                 onclick="state.savedSubTab = '${st.id}'; render();"
-                class="px-4 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                class="sentence px-4 py-1.5 rounded-full text-sm font-semibold border-[1.5px] transition-colors ${
           state.savedSubTab === st.id
-                  ? 'bg-sage text-white border-sage'
-                  : 'bg-creamSoft border-rule text-inkSoft hover:text-ink'
+                  ? 'bg-ink text-cream border-ink'
+                  : 'bg-transparent border-ink text-ink hover:bg-ink/5'
   }"
               >${st.label}</button>
             `).join('')}
@@ -4298,11 +4425,11 @@
   <!-- SAVED PRACTICE TESTS -->
   ${state.savedSubTab === 'test' ? (
           tests.length === 0 ? `<p class="text-sm text-inkSoft py-4">${t('noSavedTests')}</p>` : `
-              <div class="divide-y divide-rule border-t border-b border-rule">
+              <div class="divide-y divide-rule/80 bg-creamSoft border border-rule rounded-2xl shadow-card overflow-hidden">
                 ${tests.map(item => {
             const pct = item.maxScore > 0 ? Math.round((item.score / item.maxScore) * 100) : 0;
             return `
-                    <div class="py-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="py-4 px-5 flex flex-wrap items-center justify-between gap-4 hover:bg-cream/50 transition-colors">
                       <div>
                         <p class="font-medium text-sm text-ink">
                           ${escapeHtml(getLocalizedField(subject.names))} · ${item.score}/${item.maxScore} (${pct}%)
@@ -4330,11 +4457,11 @@
   <!-- SAVED STANDALONE ESSAYS (LANGUAGES ONLY) -->
   ${state.savedSubTab === 'essay' && !subject.isMath ? (
           essays.length === 0 ? `<p class="text-sm text-inkSoft py-4">${t('noSavedEssays')}</p>` : `
-              <div class="divide-y divide-rule border-t border-b border-rule">
+              <div class="divide-y divide-rule/80 bg-creamSoft border border-rule rounded-2xl shadow-card overflow-hidden">
                 ${essays.map(item => {
             const wc = countWords(item.text);
             return `
-                    <div class="py-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="py-4 px-5 flex flex-wrap items-center justify-between gap-4 hover:bg-cream/50 transition-colors">
                       <div>
                         <p class="font-medium text-sm text-ink">${escapeHtml(item.title || 'Есеј')}</p>
                         <p class="text-xs text-inkSoft mt-0.5">${escapeHtml(item.date)} · ${wc} ${t('wordCountLabel').toLowerCase()}</p>
@@ -4360,7 +4487,7 @@
   <!-- SAVED INTEGRATED MATURA SIMULATIONS (TEST + ESSAY TOGETHER) -->
   ${state.savedSubTab === 'simulation' ? (
           simulations.length === 0 ? `<p class="text-sm text-inkSoft py-4">${t('noSavedSims')}</p>` : `
-              <div class="divide-y divide-rule border-t border-b border-rule">
+              <div class="divide-y divide-rule/80 bg-creamSoft border border-rule rounded-2xl shadow-card overflow-hidden">
                 ${simulations.map(item => {
             const pct = item.maxScore > 0 ? Math.round((item.score / item.maxScore) * 100) : 0;
             const essayFb = !subject.isMath ? analyzeEssay(item.essayText || '', 260, 460) : null;
@@ -4368,7 +4495,7 @@
             const essayWords = !subject.isMath ? countWords(item.essayText || '') : 0;
 
             return `
-                    <div class="py-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="py-4 px-5 flex flex-wrap items-center justify-between gap-4 hover:bg-cream/50 transition-colors">
                       <div class="space-y-0.5">
                         <p class="font-medium text-sm text-ink">
                           ${escapeHtml(getLocalizedField(subject.names))} · ${item.score}/${item.maxScore} (${pct}%) · ${t('dicGradeLabel')}: <span class="text-sage font-semibold">${dic.grade}</span> (${t('percentileSuffix', { p: dic.percentile })})
@@ -4411,12 +4538,12 @@
 
       if (state.modal === 'account') {
         root.innerHTML = `
-  <div class="fixed inset-0 z-50 bg-ink/35 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="w-full max-w-md bg-creamSoft border border-ink/20 rounded-xl overflow-hidden shadow-lg">
+  <div class="fixed inset-0 z-50 bg-night/45 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="w-full max-w-md bg-cream border-[1.5px] border-ink rounded-xl overflow-hidden shadow-modal">
           <!-- Sage Header Strip matching TODO card in reference -->
-  <div class="bg-sage text-white px-5 py-3 flex items-center justify-between">
-          <h3 class="font-display-cafe font-bold text-sm tracking-wide">${t('accountModalTitle')}</h3>
-  <button onclick="closeModal()" class="text-white/80 hover:text-white text-sm">✕</button>
+  <div class="bg-sage text-white px-5 py-3.5 flex items-center justify-between">
+          <h3 class="font-display-cafe font-bold text-[15px]">${t('accountModalTitle')}</h3>
+  <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 -mr-1.5 grid place-items-center rounded-lg text-white/70 hover:text-white hover:bg-white/10"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
 
   <div class="p-5 space-y-5 text-sm">
@@ -4482,11 +4609,11 @@
       } else if (state.modal === 'print') {
         const subject = getSubject(state.activeSubjectId);
         root.innerHTML = `
-  <div class="fixed inset-0 z-50 bg-ink/35 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="w-full max-w-md bg-creamSoft border border-ink/20 rounded-xl overflow-hidden shadow-lg">
-          <div class="bg-sage text-white px-5 py-3 flex items-center justify-between">
+  <div class="fixed inset-0 z-50 bg-night/45 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="w-full max-w-md bg-cream border-[1.5px] border-ink rounded-xl overflow-hidden shadow-modal">
+          <div class="bg-sage text-white px-5 py-3.5 flex items-center justify-between">
           <h3 class="font-display-cafe font-bold text-sm">${t('printModalTitle')}</h3>
-  <button onclick="closeModal()" class="text-white/80 hover:text-white text-sm">✕</button>
+  <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 -mr-1.5 grid place-items-center rounded-lg text-white/70 hover:text-white hover:bg-white/10"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="p-5 space-y-4 text-sm">
     <label class="flex items-center gap-2.5 cursor-pointer">
@@ -4511,11 +4638,11 @@
   `;
       } else if (state.modal === 'omrGuide') {
         root.innerHTML = `
-  <div class="fixed inset-0 z-50 bg-ink/35 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="w-full max-w-md bg-creamSoft border border-ink/20 rounded-xl overflow-hidden shadow-lg">
-          <div class="bg-sage text-white px-5 py-3 flex items-center justify-between">
+  <div class="fixed inset-0 z-50 bg-night/45 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="w-full max-w-md bg-cream border-[1.5px] border-ink rounded-xl overflow-hidden shadow-modal">
+          <div class="bg-sage text-white px-5 py-3.5 flex items-center justify-between">
           <h3 class="font-display-cafe font-bold text-sm">${t('omrGuideTitle')}</h3>
-  <button onclick="closeModal()" class="text-white/80 hover:text-white text-sm">✕</button>
+  <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 -mr-1.5 grid place-items-center rounded-lg text-white/70 hover:text-white hover:bg-white/10"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="p-5 space-y-4 text-xs sm:text-sm text-ink">
     <ul class="list-disc pl-5 space-y-1.5 text-inkSoft">
@@ -4548,11 +4675,11 @@
   `;
       } else if (state.modal && state.modal.type === 'renameEssay') {
         root.innerHTML = `
-  <div class="fixed inset-0 z-50 bg-ink/35 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="w-full max-w-sm bg-creamSoft border border-ink/20 rounded-xl overflow-hidden shadow-lg">
-          <div class="bg-sage text-white px-5 py-3 flex items-center justify-between">
+  <div class="fixed inset-0 z-50 bg-night/45 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="w-full max-w-sm bg-cream border-[1.5px] border-ink rounded-xl overflow-hidden shadow-modal">
+          <div class="bg-sage text-white px-5 py-3.5 flex items-center justify-between">
           <h3 class="font-display-cafe font-bold text-sm">${t('renameBtn')}</h3>
-  <button onclick="closeModal()" class="text-white/80 hover:text-white text-sm">✕</button>
+  <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 -mr-1.5 grid place-items-center rounded-lg text-white/70 hover:text-white hover:bg-white/10"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
   <form onsubmit="submitRenameEssay(event, '${state.modal.essayId}')" class="p-5 space-y-3">
     <input
@@ -7324,7 +7451,7 @@
     const { score, maxScore } = computeTestScore(questions, answers);
     if (maxScore === 0 || score / maxScore < 0.8) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const colors = ['#14684A', '#FFC83D', '#2F7D5D', '#D6EEDF', '#0C4A34'];
+    const colors = ['#2E5E3E', '#86A37F', '#CFE0C3', '#1B1714', '#F3D49C'];
     const ox = innerWidth / 2, oy = Math.min(220, innerHeight * 0.3);
     for (let i = 0; i < 36; i++) {
       const el = document.createElement('span');
@@ -7361,100 +7488,82 @@
     const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
     const put = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
     const accounts = () => { try { return JSON.parse(get(ACC)) || {}; } catch { return {}; } };
-    const primary = 'px-5 py-3 rounded-lg bg-sage hover:bg-sageDark text-white text-sm font-medium transition-colors';
-    const secondary = 'px-5 py-3 rounded-lg border border-ink/30 bg-creamSoft hover:border-sage text-ink text-sm font-medium transition-colors';
+    const primary = 'px-5 py-3 rounded-xl bg-sage hover:bg-sageDark text-white text-sm font-semibold transition-colors';
+    const secondary = 'px-5 py-3 rounded-xl border border-rule bg-creamSoft hover:border-sage/60 text-ink text-sm font-semibold transition-colors';
 
     function landing() {
       const s = L();
       const inside = Boolean(get(SES));
-      const t = (performance.now() / 1000) % 7;
-      const big = 'px-6 py-3.5 rounded-lg text-sm font-bold transition-colors';
-      const yellow = `${big} bg-sun text-night hover:bg-white`;
-      const ghost = `${big} border border-white/40 text-white hover:border-sun`;
-      const actions = inside
-              ? `<button onclick="goHome()" class="${yellow}">${s.go}</button>`
-              : `<button onclick="lpAuth('signup')" class="${yellow}">${s.signup}</button><button onclick="lpDemo()" class="${ghost}">${s.demo}</button>`;
+      const cap = '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12.5 16 5.5l14 7-14 7-14-7Z" fill="currentColor"/><path d="M8 16v6c0 2.2 3.6 4.2 8 4.2s8-2 8-4.2v-6"/><path d="M28 13.5V21"/><circle cx="28" cy="22.6" r="1.6" fill="#86A37F" stroke="#86A37F"/></svg>';
+      const arrow = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+      const greenBtn = label => `${label}<span class="w-8 h-8 rounded-full bg-leaf text-forest grid place-items-center transition-transform duration-300 group-hover:translate-x-0.5">${arrow}</span>`;
+      const featIcons = [
+        '<path d="M2 5.5C4.5 4 7.5 4 12 6c4.5-2 7.5-2 10-.5V19c-2.5-1.5-5.5-1.5-10 .5-4.5-2-7.5-2-10-.5V5.5Z"/><path d="M12 6v13.5"/>',
+        '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/>',
+        '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z"/><path d="M14.5 5.5l3 3"/>',
+        '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M12 2.5V5"/>'
+      ];
       return `
-    <div class="on-night hero-night bg-night text-white">
-      <header class="w-full max-w-5xl mx-auto px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-        <button onclick="goLanding()" class="font-display-cafe text-2xl hover:text-sun">Матурко</button>
-        <nav class="flex flex-wrap items-center gap-1 text-xs">
-          ${['mk', 'sq', 'tr', 'en'].map(c => `<button onclick="setUiLang('${c}')" class="px-2 py-1 rounded ${state.uiLang === c ? 'bg-sun text-night font-bold' : 'text-white/70'}">${c.toUpperCase()}</button>`).join('')}
-          ${inside ? `<button onclick="goHome()" class="ml-3 px-4 py-2 rounded-lg bg-white text-night text-sm font-bold">${s.go}</button>`
-              : `<button onclick="lpAuth('login')" class="ml-3 px-4 py-2 rounded-lg bg-white text-night text-sm font-bold">${s.login}</button>`}
+    <header class="on-night sticky top-0 z-40 w-full bg-forest text-cream border-b-[1.5px] border-ink">
+      <div class="max-w-[1320px] mx-auto px-5 sm:px-8 py-3 min-h-16 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <button onclick="goLanding()" class="inline-flex items-center gap-2.5 text-cream hover:opacity-80">${cap}<span class="display-xl text-2xl">Матурко</span></button>
+        <nav class="flex items-center gap-2 sm:gap-3 text-[12px]">
+          <span class="inline-flex items-center gap-0.5 p-0.5 rounded-full border border-cream/35">
+          ${['mk', 'sq', 'tr', 'en'].map(c => `<button onclick="setUiLang('${c}')" class="px-2.5 py-1 rounded-full ${state.uiLang === c ? 'bg-cream text-forest font-bold' : 'text-cream/75 hover:text-cream font-semibold'}">${c.toUpperCase()}</button>`).join('')}</span>
+          ${inside ? `<button onclick="goHome()" class="px-4 py-1.5 rounded-full bg-cream text-forest text-[13px] font-bold whitespace-nowrap hover:bg-leaf">${s.go}</button>`
+              : `<button onclick="lpAuth('login')" class="px-4 py-1.5 rounded-full bg-cream text-forest text-[13px] font-bold whitespace-nowrap hover:bg-leaf">${s.login}</button>`}
         </nav>
-      </header>
-      <section class="w-full max-w-5xl mx-auto px-5 pt-10 pb-16 md:pt-16 md:pb-24 grid md:grid-cols-2 gap-10 items-center">
-        <div class="hero-seq">
-          <p class="inline-block text-xs font-bold tracking-wide border border-white/30 rounded-full px-4 py-1.5">${s.pill}</p>
-          <h1 class="mt-5 font-display-cafe text-4xl sm:text-6xl leading-[1.08]">${s.h1}<br><span class="mark">${s.h2}</span></h1>
-          <p class="mt-5 text-lg text-white/75 max-w-md">${s.sub}</p>
-          <div class="mt-8 flex flex-wrap gap-3">${actions}</div>
-          ${inside ? '' : `<button onclick="lpGuest()" class="mt-4 text-sm text-white/70 underline">${s.guest}</button>`}
+      </div>
+    </header>
+
+    <main class="w-full max-w-[1320px] mx-auto px-5 sm:px-8">
+      <section class="pt-10 sm:pt-14 pb-6 grid lg:grid-cols-[0.95fr_1.1fr] gap-8 lg:gap-12 items-center">
+        <div class="hero-seq relative z-10">
+          <p class="inline-flex items-center gap-2 text-[12px] font-semibold text-forest bg-leaf/70 border border-forest/30 rounded-full pl-2.5 pr-3.5 py-1"><span aria-hidden="true" class="w-2 h-2 rounded-full bg-forest"></span>${s.pill}</p>
+          <h1 class="display-xl mt-5 text-[3.1rem] sm:text-6xl lg:text-[4.4rem] text-ink">
+            <span class="block">${s.h1}</span>
+            <span class="block text-forest">${s.h2}</span>
+          </h1>
+          <p class="mt-5 text-lg text-ink/85 max-w-md leading-relaxed">${s.sub}</p>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            ${inside ? `<button onclick="goHome()" class="group inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-forest text-cream text-sm font-semibold border-[1.5px] border-ink hover:bg-forestDark">${greenBtn(s.go)}</button>`
+              : `<button onclick="lpAuth('signup')" class="group inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-forest text-cream text-sm font-semibold border-[1.5px] border-ink hover:bg-forestDark">${greenBtn(s.signup)}</button>
+                 <button onclick="lpDemo()" class="px-6 py-3 rounded-full border-[1.5px] border-ink text-ink text-sm font-semibold hover:bg-leaf">${s.demo}</button>`}
+          </div>
+          ${inside ? '' : `<button onclick="lpGuest()" class="mt-5 text-sm text-ink underline underline-offset-4 decoration-forest/50 hover:decoration-forest">${s.guest}</button>`}
         </div>
-        <div aria-hidden="true" class="relative h-[300px] sm:h-[400px] w-full select-none">
-          <div class="float absolute left-0 top-0 w-[78%] h-[82%] bg-creamSoft text-ink rounded-2xl shadow-xl overflow-hidden" style="animation-delay:-${t + 3.5}s">
-            <div class="flex items-center gap-1.5 px-4 py-3 bg-sageMist"><i class="w-2.5 h-2.5 rounded-full bg-sage/40"></i><i class="w-2.5 h-2.5 rounded-full bg-sage/40"></i><i class="w-2.5 h-2.5 rounded-full bg-sage/40"></i><span class="ml-3 h-2 w-2/5 rounded-full bg-white"></span></div>
-            <div class="flex gap-4 p-4 sm:p-5">
-              <div class="w-[12%] shrink-0 space-y-3 pt-1">${[9, 7, 8, 6, 9, 7, 5, 8].map((w, i) => `<span class="block h-1.5 rounded-full ${i === 2 ? 'bg-sun' : 'bg-rule'}" style="width:${w * 10}%"></span>`).join('')}</div>
-              <div class="flex-1">
-                <p class="font-display-cafe text-[11px] sm:text-sm max-w-[8rem] sm:max-w-none">${s.prog}</p>
-                <span class="mt-3 block h-2 w-3/5 rounded-full bg-rule"></span>
-                <span class="mt-2 block h-2 w-2/5 rounded-full bg-sageMist"></span>
-                <div class="mt-4 sm:mt-5 flex flex-col sm:flex-row items-start gap-2">
-                  <span class="rounded-lg bg-cream border-b-4 border-sage px-3 py-2 sm:py-3 font-display-cafe text-xl sm:text-2xl">17<small class="text-sm text-inkSoft">/21</small></span>
-                  <span class="rounded-lg bg-cream border-b-4 border-sun px-3 py-2 sm:py-3 font-display-cafe text-xl sm:text-2xl">4<small class="text-sm text-inkSoft">/6</small></span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="float absolute right-0 bottom-0 w-[50%] h-[86%] flex bg-creamSoft text-ink rounded-2xl shadow-2xl overflow-hidden border border-rule" style="animation-delay:-${t}s">
-            <div class="w-[18%] bg-sage flex flex-col items-center gap-3 pt-4">
-              <span class="w-7 h-7 rounded-full bg-sun text-night text-sm font-bold flex items-center justify-center">✓</span>
-              ${[1, 2, 3, 4, 5].map(() => '<span class="block w-1/2 h-1.5 rounded-full bg-white/40"></span>').join('')}
-            </div>
-            <div class="flex-1 p-4 sm:p-5 flex flex-col justify-between">
-              <span class="block h-2 w-4/5 rounded-full bg-rule"></span>
-              <div class="space-y-2.5">${[[0, 70], [1, 85], [1, 55], [0, 65]].map(([on, w]) => `<div class="flex items-center gap-2"><span class="w-3.5 h-3.5 shrink-0 rounded border flex items-center justify-center text-[9px] text-white ${on ? 'bg-sage border-sage' : 'border-rule'}">${on ? '✓' : ''}</span><span class="h-1.5 rounded-full bg-rule" style="width:${w}%"></span></div>`).join('')}</div>
-              <span class="block h-2 w-3/4 rounded-full bg-rule"></span>
-              <span class="self-end w-3/5 h-7 rounded-md border-2 border-sun flex items-center px-2"><i class="block h-1.5 w-1/2 rounded-full bg-rule"></i><i class="ml-1 block w-px h-3.5 bg-ink"></i></span>
-              <span class="block h-2 w-2/3 rounded-full bg-rule"></span>
-              <span class="self-end w-3/5 h-7 rounded-md border border-rule"></span>
-            </div>
-          </div>
+        <div class="relative -mx-2 sm:mx-0">${renderCafeStudySvg()}</div>
+      </section>
+
+      <section class="mt-10 sm:mt-14 pt-10 border-t-[1.5px] border-ink">
+        <h2 class="flex items-center gap-3 font-display-cafe text-2xl sm:text-3xl text-ink mb-5"><span aria-hidden="true" class="w-2.5 h-2.5 rounded-full bg-forest"></span>${s.subj}</h2>
+        <div class="stagger grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+          ${SUBJECTS.map(x => `<button onclick="lpSubject('${x.id}')" class="group text-left bg-creamSoft hover:bg-forest border-[1.5px] border-ink rounded-xl p-5 min-h-[8rem] flex flex-col justify-between gap-5 transition-all duration-300 hover:-translate-y-0.5"><span class="font-display-cafe text-[17px] leading-snug text-ink group-hover:text-cream">${escapeHtml(getLocalizedField(x.names))}</span><span aria-hidden="true" class="w-8 h-8 rounded-full border-[1.5px] border-ink group-hover:border-leaf bg-leaf text-forest grid place-items-center transition-transform duration-300 group-hover:-rotate-45">${arrow}</span></button>`).join('')}
         </div>
       </section>
-    </div>
-    <main class="w-full max-w-5xl mx-auto px-5">
-      <section class="py-14">
-        <h2 class="font-display-cafe text-2xl sm:text-3xl mb-6">${s.subj}</h2>
-        <div class="stagger grid grid-cols-2 md:grid-cols-5 gap-3">
-          ${SUBJECTS.map(x => `<button onclick="lpSubject('${x.id}')" class="lift text-left bg-creamSoft border border-rule border-t-4 border-t-sage hover:border-t-sun rounded-xl p-4 min-h-[6rem] flex flex-col justify-between gap-3"><span class="font-display-cafe">${escapeHtml(getLocalizedField(x.names))}</span><span class="text-sage font-bold" aria-hidden="true">→</span></button>`).join('')}
-        </div>
-      </section>
-      <section class="pb-16">
-        <h2 class="font-display-cafe text-2xl sm:text-3xl mb-6">${s.what}</h2>
-        <ol class="stagger grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          ${s.f.map(([a, b], i) => `<li class="lift bg-creamSoft border border-rule rounded-xl p-5"><span class="inline-flex w-8 h-8 rounded-full bg-sun text-night font-bold items-center justify-center">${i + 1}</span><h3 class="mt-4 font-display-cafe text-lg">${a}</h3><p class="mt-1 text-sm text-inkSoft">${b}</p></li>`).join('')}
-        </ol>
+
+      <section class="pt-14 pb-20">
+        <h2 class="flex items-center gap-3 font-display-cafe text-2xl sm:text-3xl text-ink mb-5"><span aria-hidden="true" class="w-2.5 h-2.5 rounded-full bg-forest"></span>${s.what}</h2>
+        <ul class="stagger grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          ${s.f.map(([a, b], i) => `<li class="bg-creamSoft border-[1.5px] border-ink rounded-xl p-5"><span class="w-11 h-11 rounded-lg bg-forest text-cream grid place-items-center border-[1.5px] border-ink"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${featIcons[i] || ''}</svg></span><h3 class="mt-5 font-display-cafe text-xl text-ink">${a}</h3><p class="mt-1.5 text-[15px] text-inkSoft leading-relaxed">${b}</p></li>`).join('')}
+        </ul>
       </section>
     </main>
-    <footer class="on-night bg-night text-white text-center px-5 py-14">
-      <p class="font-display-cafe text-2xl sm:text-3xl">${s.end}</p>
-      <div class="mt-6 flex flex-wrap justify-center gap-3">${actions}</div>
+    <footer class="on-night bg-forest text-cream border-t-[1.5px] border-ink text-center px-5 py-16 sm:py-20">
+      <p class="display-xl text-3xl sm:text-5xl max-w-3xl mx-auto">${s.end}</p>
     </footer>`;
     }
 
     const dlg = document.createElement('dialog');
-    dlg.className = 'm-auto w-[92%] max-w-sm rounded-xl p-0 bg-creamSoft text-ink border border-ink/20 backdrop:bg-ink/40';
+    dlg.className = 'm-auto w-[92%] max-w-sm rounded-xl p-0 bg-cream text-ink border-[1.5px] border-ink overflow-hidden';
     document.body.appendChild(dlg);
-    const head = title => `<div class="bg-sage text-white px-5 py-3 flex justify-between"><h3 class="font-display-cafe font-bold text-sm">${title}</h3><button type="button" aria-label="${L().close}" onclick="this.closest('dialog').close()">✕</button></div>`;
-    const input = (name, type, label, extra = '') => `<label class="block text-xs font-medium">${label}<input name="${name}" type="${type}" required ${extra} class="mt-1 w-full px-3 py-2 rounded-lg bg-cream border border-rule text-sm focus:outline-none focus:border-sage"></label>`;
+    const head = title => `<div class="bg-sage text-white px-5 py-3.5 flex items-center justify-between"><h3 class="font-display-cafe font-bold text-[15px]">${title}</h3><button type="button" aria-label="${L().close}" onclick="this.closest('dialog').close()" class="w-8 h-8 -mr-1.5 grid place-items-center rounded-lg text-white/70 hover:text-white hover:bg-white/10"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;
+    const input = (name, type, label, extra = '') => `<label class="block text-xs font-semibold text-ink">${label}<input name="${name}" type="${type}" required ${extra} class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-cream border border-rule text-sm font-normal focus:outline-none focus:border-sage"></label>`;
 
     window.lpAuth = mode => {
       const s = L(), up = mode === 'signup';
       dlg.innerHTML = `${head(up ? s.signup : s.login)}
-      <form class="p-5 space-y-3">
+      <form class="p-6 space-y-4">
         ${up ? input('name', 'text', s.name, 'autocomplete="name"') : ''}
         ${input('email', 'email', s.mail, 'autocomplete="email"')}
         ${input('password', 'password', s.pass, `minlength="6" autocomplete="${up ? 'new' : 'current'}-password"`)}
@@ -7596,7 +7705,7 @@
       if (state.activeMode === 'guest') return lpAuth('login');
       const s = L();
       dlg.innerHTML = `${head(escapeHtml(getActiveProfile().name))}
-      <div class="p-5 space-y-3">
+      <div class="p-6 space-y-3">
         ${state.activeMode === 'demo' ? `<button onclick="lpReset()" class="w-full ${secondary}">${s.reset}</button>` : ''}
         <button onclick="lpOut()" class="w-full ${primary}">${s.out}</button>
       </div>`;
